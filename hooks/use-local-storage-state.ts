@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  kvGet,
-  kvSet,
-  legacyLocalStorageGet,
-  legacyLocalStorageRemove,
-} from "@/lib/idb";
+import { kvGet, kvSet, legacyLocalStorageGet, legacyLocalStorageRemove } from "@/lib/idb";
 
 const CHANNEL = "wire-storage";
 
@@ -19,7 +14,7 @@ const CHANNEL = "wire-storage";
 export function useLocalStorageState<T>(
   key: string,
   initialValue: T,
-  sanitize?: (value: unknown) => T,
+  sanitize?: (value: unknown) => T
 ): [T, (value: T | ((prev: T) => T)) => void, boolean] {
   const [state, setState] = useState<T>(initialValue);
   const [hydrated, setHydrated] = useState(false);
@@ -99,9 +94,7 @@ export function useLocalStorageState<T>(
       .catch(() => {
         if (!warnedRef.current) {
           warnedRef.current = true;
-          toast.error(
-            "Couldn't save to local storage — recent changes may be lost on reload.",
-          );
+          toast.error("Couldn't save to local storage — recent changes may be lost on reload.");
         }
       });
   }, [state, hydrated, key]);

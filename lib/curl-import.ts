@@ -33,13 +33,8 @@ interface EnvVarLike {
  * Only matches non-trivial values (3+ chars) to avoid false positives on
  * short incidental matches like "1" or "on".
  */
-function substituteEnvVars(
-  request: ParsedCurlRequest,
-  envVars: EnvVarLike[],
-): { request: ParsedCurlRequest; count: number } {
-  const candidates = envVars.filter(
-    (v) => v.enabled && v.value && v.value.length >= 3,
-  );
+function substituteEnvVars(request: ParsedCurlRequest, envVars: EnvVarLike[]): { request: ParsedCurlRequest; count: number } {
+  const candidates = envVars.filter((v) => v.enabled && v.value && v.value.length >= 3);
   if (candidates.length === 0) return { request, count: 0 };
 
   let count = 0;
@@ -69,33 +64,20 @@ function substituteEnvVars(
   const auth: AuthConfig = {
     ...request.auth,
     token: request.auth.token ? sub(request.auth.token) : request.auth.token,
-    username: request.auth.username
-      ? sub(request.auth.username)
-      : request.auth.username,
-    password: request.auth.password
-      ? sub(request.auth.password)
-      : request.auth.password,
-    apiKeyValue: request.auth.apiKeyValue
-      ? sub(request.auth.apiKeyValue)
-      : request.auth.apiKeyValue,
+    username: request.auth.username ? sub(request.auth.username) : request.auth.username,
+    password: request.auth.password ? sub(request.auth.password) : request.auth.password,
+    apiKeyValue: request.auth.apiKeyValue ? sub(request.auth.apiKeyValue) : request.auth.apiKeyValue,
   };
 
   return { request: { ...request, params, headers, body, auth }, count };
 }
 
-function replaceJsonStringValues(
-  value: unknown,
-  sub: (s: string) => string,
-): unknown {
+function replaceJsonStringValues(value: unknown, sub: (s: string) => string): unknown {
   if (typeof value === "string") return sub(value);
-  if (Array.isArray(value))
-    return value.map((v) => replaceJsonStringValues(v, sub));
+  if (Array.isArray(value)) return value.map((v) => replaceJsonStringValues(v, sub));
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [
-        k,
-        replaceJsonStringValues(v, sub),
-      ]),
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, replaceJsonStringValues(v, sub)])
     );
   }
   return value;
@@ -103,13 +85,7 @@ function replaceJsonStringValues(
 
 export class CurlParseError extends Error {}
 
-const VALID_METHODS = new Set<HttpMethod>([
-  "GET",
-  "POST",
-  "PUT",
-  "PATCH",
-  "DELETE",
-]);
+const VALID_METHODS = new Set<HttpMethod>(["GET", "POST", "PUT", "PATCH", "DELETE"]);
 
 /**
  * Tokenizes a shell-style command line: handles single quotes (no escapes,
@@ -186,13 +162,7 @@ function tokenize(input: string): string[] {
       while (j < n && joined[j] !== "'") {
         if (joined[j] === "\\" && j + 1 < n) {
           const esc = joined[j + 1];
-          const map: Record<string, string> = {
-            n: "\n",
-            t: "\t",
-            r: "\r",
-            "\\": "\\",
-            "'": "'",
-          };
+          const map: Record<string, string> = { n: "\n", t: "\t", r: "\r", "\\": "\\", "'": "'" };
           buf += map[esc] ?? esc;
           j += 2;
         } else {
@@ -243,10 +213,7 @@ function looksLikeJson(body: string): boolean {
  * --url, -k/--insecure (ignored, noted), -A/--user-agent, -e/--referer,
  * -L/--location (ignored — the proxy already follows redirects).
  */
-export function parseCurlCommand(
-  input: string,
-  envVars: EnvVarLike[] = [],
-): CurlParseResult {
+export function parseCurlCommand(input: string, envVars: EnvVarLike[] = []): CurlParseResult {
   const trimmedInput = input.trim();
   if (!trimmedInput) {
     throw new CurlParseError("Paste a curl command first.");
@@ -258,9 +225,7 @@ export function parseCurlCommand(
   if (tokens[0] && /^curl(\.exe)?$/i.test(tokens[0])) {
     tokens = tokens.slice(1);
   } else if (!trimmedInput.toLowerCase().startsWith("curl")) {
-    throw new CurlParseError(
-      'This doesn\'t look like a curl command — it should start with "curl".',
-    );
+    throw new CurlParseError("This doesn't look like a curl command — it should start with \"curl\".");
   }
 
   const warnings: string[] = [];
@@ -275,39 +240,21 @@ export function parseCurlCommand(
   let referer: string | null = null;
 
   const takesValue = new Set([
-    "-X",
-    "--request",
-    "-H",
-    "--header",
-    "-d",
-    "--data",
-    "--data-raw",
-    "--data-binary",
-    "--data-ascii",
-    "--data-urlencode",
-    "-u",
-    "--user",
-    "-b",
-    "--cookie",
-    "-A",
-    "--user-agent",
-    "-e",
-    "--referer",
+    "-X", "--request",
+    "-H", "--header",
+    "-d", "--data", "--data-raw", "--data-binary", "--data-ascii", "--data-urlencode",
+    "-u", "--user",
+    "-b", "--cookie",
+    "-A", "--user-agent",
+    "-e", "--referer",
     "--url",
-    "-F",
-    "--form",
-    "-o",
-    "--output",
+    "-F", "--form",
+    "-o", "--output",
     "--connect-timeout",
-    "-m",
-    "--max-time",
-    "-x",
-    "--proxy",
-    "--cacert",
-    "--cert",
-    "--key",
-    "-w",
-    "--write-out",
+    "-m", "--max-time",
+    "-x", "--proxy",
+    "--cacert", "--cert", "--key",
+    "-w", "--write-out",
   ]);
 
   for (let i = 0; i < tokens.length; i++) {
@@ -332,9 +279,7 @@ export function parseCurlCommand(
         if (VALID_METHODS.has(m as HttpMethod)) {
           explicitMethod = m as HttpMethod;
         } else if (value) {
-          warnings.push(
-            `Method "${value}" isn't supported by Wire — defaulted based on body/flags instead.`,
-          );
+          warnings.push(`Method "${value}" isn't supported by Wire — defaulted based on body/flags instead.`);
         }
         break;
       }
@@ -398,21 +343,15 @@ export function parseCurlCommand(
       case "-I":
       case "--head":
         explicitMethod = explicitMethod ?? ("GET" as HttpMethod);
-        warnings.push(
-          "curl's -I/--head sends a HEAD request — Wire doesn't support HEAD, imported as GET instead.",
-        );
+        warnings.push("curl's -I/--head sends a HEAD request — Wire doesn't support HEAD, imported as GET instead.");
         break;
       case "-F":
       case "--form":
-        warnings.push(
-          "Multipart form fields (-F) aren't supported by Wire's body editor — add them manually if needed.",
-        );
+        warnings.push("Multipart form fields (-F) aren't supported by Wire's body editor — add them manually if needed.");
         break;
       case "-k":
       case "--insecure":
-        warnings.push(
-          "--insecure (skip TLS verification) has no equivalent in Wire and was ignored.",
-        );
+        warnings.push("--insecure (skip TLS verification) has no equivalent in Wire and was ignored.");
         break;
       case "-L":
       case "--location":
@@ -446,9 +385,7 @@ export function parseCurlCommand(
       case "--max-time":
       case "-w":
       case "--write-out":
-        warnings.push(
-          `"${tok}" isn't applicable in the browser and was ignored.`,
-        );
+        warnings.push(`"${tok}" isn't applicable in the browser and was ignored.`);
         break;
       default:
         if (needsValue) {
@@ -473,9 +410,7 @@ export function parseCurlCommand(
   if (referer) headers.push(newPair("Referer", referer));
 
   const combinedData = dataUsesUrlencode
-    ? dataParts
-        .map((p) => (p.includes("=") ? p : encodeURIComponent(p)))
-        .join("&")
+    ? dataParts.map((p) => (p.includes("=") ? p : encodeURIComponent(p))).join("&")
     : dataParts.join("&");
 
   let method: HttpMethod = explicitMethod ?? (combinedData ? "POST" : "GET");
@@ -489,9 +424,7 @@ export function parseCurlCommand(
       method = explicitMethod ?? "GET";
       try {
         const u = new URL(url);
-        new URLSearchParams(combinedData).forEach((v, k) =>
-          u.searchParams.set(k, v),
-        );
+        new URLSearchParams(combinedData).forEach((v, k) => u.searchParams.set(k, v));
         url = u.toString();
       } catch {
         const sep = url.includes("?") ? "&" : "?";
@@ -516,25 +449,17 @@ export function parseCurlCommand(
     u.search = "";
     baseUrl = u.toString();
   } catch {
-    warnings.push(
-      "Couldn't fully parse the URL — double-check it before sending.",
-    );
+    warnings.push("Couldn't fully parse the URL — double-check it before sending.");
   }
 
   // Detect a bearer token passed as a raw header so it round-trips through
   // Wire's dedicated Auth tab instead of sitting in the headers table twice.
-  const authHeaderIdx = headers.findIndex(
-    (h) => h.key.toLowerCase() === "authorization",
-  );
+  const authHeaderIdx = headers.findIndex((h) => h.key.toLowerCase() === "authorization");
   if (auth.type === "none" && authHeaderIdx !== -1) {
     const val = headers[authHeaderIdx].value;
     const bearerMatch = /^Bearer\s+(.+)$/i.exec(val.trim());
     if (bearerMatch) {
-      auth = {
-        type: "bearer",
-        token: bearerMatch[1],
-        apiKeyLocation: "header",
-      };
+      auth = { type: "bearer", token: bearerMatch[1], apiKeyLocation: "header" };
       headers.splice(authHeaderIdx, 1);
     } else {
       const basicMatch = /^Basic\s+(.+)$/i.exec(val.trim());
@@ -560,30 +485,18 @@ export function parseCurlCommand(
   // header since Wire derives it automatically from bodyType — avoids a
   // duplicate/conflicting header appearing in both places after import.
   if (bodyType === "json") {
-    const ctIdx = headers.findIndex(
-      (h) => h.key.toLowerCase() === "content-type",
-    );
+    const ctIdx = headers.findIndex((h) => h.key.toLowerCase() === "content-type");
     if (ctIdx !== -1 && /application\/json/i.test(headers[ctIdx].value)) {
       headers.splice(ctIdx, 1);
     }
   }
 
   if (!VALID_METHODS.has(method)) {
-    warnings.push(
-      `Method "${method}" isn't supported by Wire — imported as GET instead.`,
-    );
+    warnings.push(`Method "${method}" isn't supported by Wire — imported as GET instead.`);
     method = "GET";
   }
 
-  const built: ParsedCurlRequest = {
-    method,
-    url: baseUrl,
-    params,
-    headers,
-    body,
-    bodyType,
-    auth,
-  };
+  const built: ParsedCurlRequest = { method, url: baseUrl, params, headers, body, bodyType, auth };
   const { request, count } = substituteEnvVars(built, envVars);
 
   return { request, warnings, envVarsMatched: count };

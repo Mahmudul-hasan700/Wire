@@ -11,20 +11,9 @@ export async function POST(req: NextRequest) {
   const blocked = localOnly() ?? guardClient(req);
   if (blocked) return blocked;
   const model = process.env.WIRE_OLLAMA_MODEL;
-  if (!model)
-    return NextResponse.json(
-      { error: "Set WIRE_OLLAMA_MODEL to enable the local assistant." },
-      { status: 404 },
-    );
+  if (!model) return NextResponse.json({ error: "Set WIRE_OLLAMA_MODEL to enable the local assistant." }, { status: 404 });
 
-  let input: {
-    task?: string;
-    method?: string;
-    url?: string;
-    status?: number | null;
-    body?: string;
-    errorMessage?: string;
-  };
+  let input: { task?: string; method?: string; url?: string; status?: number | null; body?: string; errorMessage?: string };
   try {
     input = await req.json();
   } catch {
@@ -48,17 +37,9 @@ export async function POST(req: NextRequest) {
     });
     if (!res.ok) throw new Error(`Ollama responded with HTTP ${res.status}`);
     const data = (await res.json()) as { response?: string };
-    const text = (data.response ?? "")
-      .replace(/^```(?:javascript|js)?\s*\n?/i, "")
-      .replace(/\n?```\s*$/i, "")
-      .trim();
+    const text = (data.response ?? "").replace(/^```(?:javascript|js)?\s*\n?/i, "").replace(/\n?```\s*$/i, "").trim();
     return NextResponse.json({ text });
   } catch (err) {
-    return NextResponse.json(
-      {
-        error: `Could not reach Ollama: ${err instanceof Error ? err.message : "unknown error"}`,
-      },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: `Could not reach Ollama: ${err instanceof Error ? err.message : "unknown error"}` }, { status: 502 });
   }
 }

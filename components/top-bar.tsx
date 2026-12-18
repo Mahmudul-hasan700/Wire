@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ArchiveRestore,
-  FlaskConical,
-  Menu,
-  Play,
-  Terminal,
-} from "lucide-react";
+import { ArchiveRestore, FlaskConical, Menu, Play, Terminal } from "lucide-react";
 import type { Environment } from "@/lib/types";
 import { EnvironmentSwitcher } from "./environment-switcher";
 
@@ -52,42 +46,22 @@ export function TopBar({
           <div className="flex h-7 w-7 items-center justify-center rounded-md border border-success/40 bg-success-dim">
             <Terminal className="h-4 w-4 text-success" strokeWidth={2.5} />
           </div>
-          <span className="font-mono text-sm font-semibold tracking-wide text-fg">
-            wire
-          </span>
+          <span className="font-mono text-sm font-semibold tracking-wide text-fg">wire</span>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          onClick={onOpenRunner}
-          title="Collection runner"
-          aria-label="Collection runner"
-          className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg"
-        >
+        <button type="button" onClick={onOpenRunner} title="Collection runner" aria-label="Collection runner" className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg">
           <Play className="h-3.5 w-3.5" />
           <span className="hidden lg:inline">Run</span>
         </button>
         {onOpenMocks && (
-          <button
-            type="button"
-            onClick={onOpenMocks}
-            title="Local mock server"
-            aria-label="Local mock server"
-            className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg"
-          >
+          <button type="button" onClick={onOpenMocks} title="Local mock server" aria-label="Local mock server" className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg">
             <FlaskConical className="h-3.5 w-3.5" />
             <span className="hidden lg:inline">Mocks</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={onOpenWorkspace}
-          title="Import / export"
-          aria-label="Import or export"
-          className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg"
-        >
+        <button type="button" onClick={onOpenWorkspace} title="Import / export" aria-label="Import or export" className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs text-fg-muted hover:border-border-strong hover:text-fg">
           <ArchiveRestore className="h-3.5 w-3.5" />
           <span className="hidden lg:inline">Import / export</span>
         </button>

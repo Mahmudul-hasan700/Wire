@@ -1,15 +1,6 @@
-export type HttpMethod =
-  "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
 
-export const HTTP_METHODS: HttpMethod[] = [
-  "GET",
-  "POST",
-  "PUT",
-  "PATCH",
-  "DELETE",
-  "HEAD",
-  "OPTIONS",
-];
+export const HTTP_METHODS: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
 export interface KeyValuePair {
   id: string;
@@ -18,8 +9,7 @@ export interface KeyValuePair {
   enabled: boolean;
 }
 
-export type TabId =
-  "params" | "headers" | "body" | "auth" | "scripts" | "settings";
+export type TabId = "params" | "headers" | "body" | "auth" | "scripts" | "settings";
 
 export type AuthType = "none" | "bearer" | "basic" | "apiKey";
 

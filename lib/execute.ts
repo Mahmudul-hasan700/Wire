@@ -1,9 +1,5 @@
 import type { EnvVar, HistoryEntry, RequestDraft } from "./types";
-import {
-  runPreRequestScript,
-  runTestScript,
-  toEnvVarArray,
-} from "./script-runner";
+import { runPreRequestScript, runTestScript, toEnvVarArray } from "./script-runner";
 import { sendRequest } from "./send-request";
 
 export interface ExecuteResult {
@@ -16,25 +12,14 @@ export interface ExecuteResult {
  * One full request cycle: pre-request script → send → test script.
  * Scripts may chain requests by calling env.set() (e.g. save a token from a login response).
  */
-export async function executeDraft(
-  draft: RequestDraft,
-  envVars: EnvVar[],
-  signal?: AbortSignal,
-): Promise<ExecuteResult> {
+export async function executeDraft(draft: RequestDraft, envVars: EnvVar[], signal?: AbortSignal): Promise<ExecuteResult> {
   let vars = envVars;
 
   const preRequestResult = draft.preRequestScript.trim()
-    ? await runPreRequestScript({
-        script: draft.preRequestScript,
-        envVars: vars,
-      })
+    ? await runPreRequestScript({ script: draft.preRequestScript, envVars: vars })
     : undefined;
   if (preRequestResult && !preRequestResult.error) {
-    vars = toEnvVarArray(
-      vars,
-      preRequestResult.envPatch,
-      preRequestResult.envRemoved,
-    );
+    vars = toEnvVarArray(vars, preRequestResult.envPatch, preRequestResult.envRemoved);
   }
 
   const entry = await sendRequest({ ...draft, envVars: vars, signal });
@@ -53,12 +38,8 @@ export async function executeDraft(
         durationMs: entry.durationMs,
       },
     });
-    if (!testResult.error)
-      vars = toEnvVarArray(vars, testResult.envPatch, testResult.envRemoved);
+    if (!testResult.error) vars = toEnvVarArray(vars, testResult.envPatch, testResult.envRemoved);
   }
 
-  return {
-    entry: { ...entry, testResult, preRequestResult, request: draft },
-    envVars: vars,
-  };
+  return { entry: { ...entry, testResult, preRequestResult, request: draft }, envVars: vars };
 }

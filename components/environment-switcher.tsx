@@ -90,9 +90,7 @@ export function EnvironmentSwitcher({
           <span className="absolute inline-flex h-full w-full animate-pulse-dot rounded-full bg-success opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
         </span>
-        <span className="font-mono text-xs text-fg-muted">
-          {active?.name ?? "No environment"}
-        </span>
+        <span className="font-mono text-xs text-fg-muted">{active?.name ?? "No environment"}</span>
         <ChevronDown className="h-3 w-3 text-fg-dim" />
       </button>
 

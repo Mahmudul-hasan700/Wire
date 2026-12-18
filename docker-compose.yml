@@ -1,0 +1,11 @@
+services:
+  wire:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000" # loopback only — local mode disables the proxy's SSRF guard
+    environment:
+      WIRE_LOCAL_MODE: "1"
+      # WIRE_OLLAMA_MODEL: "llama3.2"            # enables the optional local assistant
+      # OLLAMA_URL: "http://host.docker.internal:11434"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

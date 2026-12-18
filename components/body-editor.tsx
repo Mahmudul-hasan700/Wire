@@ -24,18 +24,8 @@ const TYPES: { id: BodyType; label: string }[] = [
 const areaCls =
   "w-full resize-y rounded-md border border-border bg-surface-1 px-3 py-2.5 font-mono text-xs leading-relaxed text-fg placeholder:text-fg-dim focus:border-info focus:outline-none";
 
-export function BodyEditor({
-  body,
-  bodyType,
-  formFields,
-  graphqlVariables,
-  onChange,
-}: BodyEditorProps) {
-  function formatJson(
-    text: string,
-    apply: (formatted: string) => void,
-    what: string,
-  ) {
+export function BodyEditor({ body, bodyType, formFields, graphqlVariables, onChange }: BodyEditorProps) {
+  function formatJson(text: string, apply: (formatted: string) => void, what: string) {
     const { formatted, isJson } = tryFormatJson(text);
     if (!isJson) {
       toast.error(`${what} isn't valid JSON — can't format`);
@@ -54,9 +44,7 @@ export function BodyEditor({
               type="button"
               onClick={() => onChange({ bodyType: t.id })}
               className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wide ${
-                bodyType === t.id
-                  ? "border-info/50 bg-info-dim text-info"
-                  : "border-border text-fg-muted hover:text-fg"
+                bodyType === t.id ? "border-info/50 bg-info-dim text-info" : "border-border text-fg-muted hover:text-fg"
               }`}
             >
               {t.label}
@@ -64,22 +52,14 @@ export function BodyEditor({
           ))}
         </div>
         {bodyType === "json" && (
-          <button
-            type="button"
-            onClick={() =>
-              formatJson(body, (b) => onChange({ body: b }), "Body")
-            }
-            className="font-mono text-xs text-fg-muted hover:text-success"
-          >
+          <button type="button" onClick={() => formatJson(body, (b) => onChange({ body: b }), "Body")} className="font-mono text-xs text-fg-muted hover:text-success">
             Format JSON
           </button>
         )}
       </div>
 
       {bodyType === "none" && (
-        <p className="rounded-md border border-dashed border-border py-6 text-center font-mono text-xs text-fg-dim">
-          This request has no body
-        </p>
+        <p className="rounded-md border border-dashed border-border py-6 text-center font-mono text-xs text-fg-dim">This request has no body</p>
       )}
 
       {(bodyType === "json" || bodyType === "text") && (
@@ -94,16 +74,8 @@ export function BodyEditor({
 
       {bodyType === "form" && (
         <>
-          <KeyValueTable
-            rows={formFields}
-            onChange={(rows) => onChange({ formFields: rows })}
-            keyPlaceholder="field"
-            addLabel="Add field"
-          />
-          <p className="font-mono text-[11px] text-fg-dim">
-            Sent as application/x-www-form-urlencoded. Values are URL-encoded
-            for you.
-          </p>
+          <KeyValueTable rows={formFields} onChange={(rows) => onChange({ formFields: rows })} keyPlaceholder="field" addLabel="Add field" />
+          <p className="font-mono text-[11px] text-fg-dim">Sent as application/x-www-form-urlencoded. Values are URL-encoded for you.</p>
         </>
       )}
 
@@ -117,18 +89,10 @@ export function BodyEditor({
             className={`${areaCls} h-40`}
           />
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-              Variables (JSON)
-            </span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Variables (JSON)</span>
             <button
               type="button"
-              onClick={() =>
-                formatJson(
-                  graphqlVariables,
-                  (b) => onChange({ graphqlVariables: b }),
-                  "Variables",
-                )
-              }
+              onClick={() => formatJson(graphqlVariables, (b) => onChange({ graphqlVariables: b }), "Variables")}
               className="font-mono text-xs text-fg-muted hover:text-success"
             >
               Format
@@ -141,9 +105,7 @@ export function BodyEditor({
             placeholder="{}"
             className={`${areaCls} h-24`}
           />
-          <p className="font-mono text-[11px] text-fg-dim">
-            Sent as a JSON POST: {"{ query, variables }"}.
-          </p>
+          <p className="font-mono text-[11px] text-fg-dim">Sent as a JSON POST: {"{ query, variables }"}.</p>
         </div>
       )}
     </div>

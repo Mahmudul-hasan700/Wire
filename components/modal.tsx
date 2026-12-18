@@ -12,14 +12,7 @@ interface ModalProps {
   footer?: React.ReactNode;
 }
 
-export function Modal({
-  open,
-  title,
-  onClose,
-  wide,
-  children,
-  footer,
-}: ModalProps) {
+export function Modal({ open, title, onClose, wide, children, footer }: ModalProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -40,24 +33,15 @@ export function Modal({
       aria-modal="true"
       aria-label={title}
     >
-      <div
-        className={`flex max-h-[88vh] w-full flex-col rounded-lg border border-border bg-surface-2 p-4 shadow-2xl ${wide ? "max-w-4xl" : "max-w-xl"}`}
-      >
+      <div className={`flex max-h-[88vh] w-full flex-col rounded-lg border border-border bg-surface-2 p-4 shadow-2xl ${wide ? "max-w-4xl" : "max-w-xl"}`}>
         <div className="mb-3 flex shrink-0 items-center justify-between">
           <h2 className="font-mono text-sm font-semibold text-fg">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-md p-1 text-fg-muted hover:bg-surface-3 hover:text-fg"
-          >
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-fg-muted hover:bg-surface-3 hover:text-fg">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        {footer && (
-          <div className="mt-3 flex shrink-0 justify-end gap-2">{footer}</div>
-        )}
+        {footer && <div className="mt-3 flex shrink-0 justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );

@@ -4,49 +4,22 @@ import vm from "node:vm";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SRC = fs.readFileSync(
-  path.join(__dirname, "../public/script-worker.js"),
-  "utf8",
-);
+const SRC = fs.readFileSync(path.join(__dirname, "../public/script-worker.js"), "utf8");
 
 /** Loads the real worker file into a fake worker global and runs one message through it. */
 async function run(data: Record<string, unknown>) {
   return new Promise<any>((resolve) => {
     const self: any = { postMessage: (m: any) => resolve(m.result) };
-    vm.runInNewContext(SRC, {
-      self,
-      Object,
-      Promise,
-      JSON,
-      Array,
-      String,
-      Number,
-      Error,
-      RegExp,
-      Math,
-      Date,
-    });
+    vm.runInNewContext(SRC, { self, Object, Promise, JSON, Array, String, Number, Error, RegExp, Math, Date });
     self.onmessage({ data });
   });
 }
 
-const response = {
-  status: 200,
-  statusText: "OK",
-  ok: true,
-  headers: { "Content-Type": "application/json" },
-  body: '{"id":7,"tags":["a","b"],"user":{"name":"ann"}}',
-  durationMs: 12,
-};
+const response = { status: 200, statusText: "OK", ok: true, headers: { "Content-Type": "application/json" }, body: '{"id":7,"tags":["a","b"],"user":{"name":"ann"}}', durationMs: 12 };
 
 describe("script worker", () => {
   it("pre-request: env.get/set/unset produce a patch", async () => {
-    const r = await run({
-      kind: "pre",
-      script:
-        "env.set('t', env.get('a') + '!'); env.unset('gone'); console.log('hi', {x:1})",
-      env: { a: "1", gone: "x" },
-    });
+    const r = await run({ kind: "pre", script: "env.set('t', env.get('a') + '!'); env.unset('gone'); console.log('hi', {x:1})", env: { a: "1", gone: "x" } });
     expect(r.error).toBeUndefined();
     expect(r.envPatch).toEqual({ t: "1!" });
     expect(r.envRemoved).toEqual(["gone"]);
@@ -71,54 +44,26 @@ describe("script worker", () => {
     `;
     const r = await run({ kind: "test", script, env: {}, response });
     expect(r.error).toBeUndefined();
-    const failed = r.tests
-      .filter((t: any) => !t.passed)
-      .map((t: any) => t.description);
+    const failed = r.tests.filter((t: any) => !t.passed).map((t: any) => t.description);
     expect(failed).toEqual(["failing", "failing async"]);
     expect(r.tests).toHaveLength(11);
     expect(r.envPatch).toEqual({ token: "7" });
   });
 
   it("schema mismatch gives a readable error", async () => {
-    const r = await run({
-      kind: "test",
-      script: `test("s", () => expect(response.json()).toMatchSchema({ properties: { id: { type: "string" } } }))`,
-      env: {},
-      response,
-    });
+    const r = await run({ kind: "test", script: `test("s", () => expect(response.json()).toMatchSchema({ properties: { id: { type: "string" } } }))`, env: {}, response });
     expect(r.tests[0].passed).toBe(false);
     expect(r.tests[0].error).toMatch(/\$\.id: expected string, got number/);
   });
 
   it("reports syntax and runtime errors", async () => {
-    expect(
-      (await run({ kind: "pre", script: "let = ;", env: {} })).error,
-    ).toBeTruthy();
-    expect(
-      (await run({ kind: "pre", script: "null.x", env: {} })).error,
-    ).toMatch(/null/);
+    expect((await run({ kind: "pre", script: "let = ;", env: {} })).error).toBeTruthy();
+    expect((await run({ kind: "pre", script: "null.x", env: {} })).error).toMatch(/null/);
   });
 
   it("removes network-capable globals from the worker scope", async () => {
-    const self: any = {
-      postMessage: () => {},
-      fetch: () => "net",
-      XMLHttpRequest: function () {},
-      WebSocket: function () {},
-    };
-    vm.runInNewContext(SRC, {
-      self,
-      Object,
-      Promise,
-      JSON,
-      Array,
-      String,
-      Number,
-      Error,
-      RegExp,
-      Math,
-      Date,
-    });
+    const self: any = { postMessage: () => {}, fetch: () => "net", XMLHttpRequest: function () {}, WebSocket: function () {} };
+    vm.runInNewContext(SRC, { self, Object, Promise, JSON, Array, String, Number, Error, RegExp, Math, Date });
     self.onmessage({ data: { kind: "pre", script: "", env: {} } });
     expect(self.fetch).toBeUndefined();
     expect(self.XMLHttpRequest).toBeUndefined();

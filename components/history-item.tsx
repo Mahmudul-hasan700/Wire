@@ -1,12 +1,7 @@
 "use client";
 
 import type { HistoryEntry } from "@/lib/types";
-import {
-  formatRelativeTime,
-  methodClasses,
-  statusTone,
-  statusToneClasses,
-} from "@/lib/utils";
+import { formatRelativeTime, methodClasses, statusTone, statusToneClasses } from "@/lib/utils";
 
 interface HistoryItemProps {
   entry: HistoryEntry;

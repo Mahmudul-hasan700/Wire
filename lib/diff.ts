@@ -5,20 +5,12 @@ export function diffLines(a: string, b: string): DiffLine[] {
   const x = a.split("\n");
   const y = b.split("\n");
   if (x.length * y.length > 16_000_000) {
-    return [
-      ...x.map((t) => ({ type: "del" as const, text: t })),
-      ...y.map((t) => ({ type: "add" as const, text: t })),
-    ];
+    return [...x.map((t) => ({ type: "del" as const, text: t })), ...y.map((t) => ({ type: "add" as const, text: t }))];
   }
-  const dp: number[][] = Array.from({ length: x.length + 1 }, () =>
-    new Array(y.length + 1).fill(0),
-  );
+  const dp: number[][] = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
   for (let i = x.length - 1; i >= 0; i--) {
     for (let j = y.length - 1; j >= 0; j--) {
-      dp[i][j] =
-        x[i] === y[j]
-          ? dp[i + 1][j + 1] + 1
-          : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = x[i] === y[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
   const out: DiffLine[] = [];

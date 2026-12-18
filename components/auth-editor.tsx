@@ -46,9 +46,7 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
 
       {auth.type === "bearer" && (
         <div className="space-y-1.5">
-          <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-            Token
-          </label>
+          <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Token</label>
           <input
             type="text"
             value={auth.token ?? ""}
@@ -62,9 +60,7 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
       {auth.type === "basic" && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-              Username
-            </label>
+            <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Username</label>
             <input
               type="text"
               value={auth.username ?? ""}
@@ -73,9 +69,7 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-              Password
-            </label>
+            <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Password</label>
             <input
               type="password"
               value={auth.password ?? ""}
@@ -90,29 +84,21 @@ export function AuthEditor({ auth, onChange }: AuthEditorProps) {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-                Key name
-              </label>
+              <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Key name</label>
               <input
                 type="text"
                 value={auth.apiKeyName ?? ""}
-                onChange={(e) =>
-                  onChange({ ...auth, apiKeyName: e.target.value })
-                }
+                onChange={(e) => onChange({ ...auth, apiKeyName: e.target.value })}
                 placeholder="x-api-key"
                 className={fieldClass()}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
-                Value
-              </label>
+              <label className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">Value</label>
               <input
                 type="text"
                 value={auth.apiKeyValue ?? ""}
-                onChange={(e) =>
-                  onChange({ ...auth, apiKeyValue: e.target.value })
-                }
+                onChange={(e) => onChange({ ...auth, apiKeyValue: e.target.value })}
                 className={fieldClass()}
               />
             </div>

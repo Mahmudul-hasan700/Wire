@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardClient, isLocalMode } from "@/lib/server/local-mode";
-import {
-  BlockedHostError,
-  resolveAnyAddresses,
-  resolvePublicAddresses,
-} from "@/lib/server/ip-guard";
+import { BlockedHostError, resolveAnyAddresses, resolvePublicAddresses } from "@/lib/server/ip-guard";
 import { performProxyRequest } from "@/lib/server/proxy-http";
 
 export const runtime = "nodejs";
@@ -12,15 +8,7 @@ export const dynamic = "force-dynamic";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_TIMEOUT_MS = 120_000;
-const ALLOWED_METHODS = new Set([
-  "GET",
-  "POST",
-  "PUT",
-  "PATCH",
-  "DELETE",
-  "HEAD",
-  "OPTIONS",
-]);
+const ALLOWED_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 
 // Headers we never forward from the client's request — hop-by-hop, or would
 // let the browser impersonate/confuse the proxy itself.
@@ -37,23 +25,14 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 ]);
 
 // Response headers that no longer describe the (already decoded) body we return.
-const STRIPPED_RESPONSE_HEADERS = new Set([
-  "content-encoding",
-  "content-length",
-  "transfer-encoding",
-  "connection",
-]);
+const STRIPPED_RESPONSE_HEADERS = new Set(["content-encoding", "content-length", "transfer-encoding", "connection"]);
 
 interface ProxyRequestBody {
   method: string;
   url: string;
   headers?: Record<string, string>;
   body?: string | null;
-  options?: {
-    followRedirects?: boolean;
-    insecureTls?: boolean;
-    timeoutMs?: number;
-  };
+  options?: { followRedirects?: boolean; insecureTls?: boolean; timeoutMs?: number };
 }
 
 function badRequest(message: string) {
@@ -77,20 +56,16 @@ function clientKey(req: NextRequest): string {
 
 function isRateLimited(key: string): boolean {
   const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS,
-  );
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
   recent.push(now);
   hits.set(key, recent);
   if (hits.size > 5000) {
-    for (const [k, v] of hits)
-      if (v.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) hits.delete(k);
+    for (const [k, v] of hits) if (v.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) hits.delete(k);
   }
   return recent.length > RATE_LIMIT_MAX_REQUESTS;
 }
 
-const BINARY_TYPE =
-  /^(image|audio|video|font)\/|^application\/(octet-stream|pdf|zip|gzip|x-gzip|x-tar|vnd\.|wasm|msword)/i;
+const BINARY_TYPE = /^(image|audio|video|font)\/|^application\/(octet-stream|pdf|zip|gzip|x-gzip|x-tar|vnd\.|wasm|msword)/i;
 
 function decodeText(buf: Buffer, contentType: string): string {
   const charset = /charset=["']?([\w-]+)/i.exec(contentType)?.[1];
@@ -111,10 +86,8 @@ export async function POST(req: NextRequest) {
   const local = isLocalMode();
   if (!local && isRateLimited(clientKey(req))) {
     return NextResponse.json(
-      {
-        error: `You're sending requests too quickly — max ${RATE_LIMIT_MAX_REQUESTS} per minute. Wait a moment and try again.`,
-      },
-      { status: 429 },
+      { error: `You're sending requests too quickly — max ${RATE_LIMIT_MAX_REQUESTS} per minute. Wait a moment and try again.` },
+      { status: 429 }
     );
   }
 
@@ -126,19 +99,15 @@ export async function POST(req: NextRequest) {
   }
 
   const method = String(payload.method ?? "").toUpperCase();
-  if (!ALLOWED_METHODS.has(method))
-    return badRequest(`Unsupported method "${payload.method}".`);
+  if (!ALLOWED_METHODS.has(method)) return badRequest(`Unsupported method "${payload.method}".`);
 
   let target: URL;
   try {
     target = new URL(String(payload.url ?? ""));
   } catch {
-    return badRequest(
-      "Enter a valid absolute URL, e.g. https://api.example.com/v1/resource",
-    );
+    return badRequest("Enter a valid absolute URL, e.g. https://api.example.com/v1/resource");
   }
-  if (target.protocol !== "http:" && target.protocol !== "https:")
-    return badRequest("URL must start with http:// or https://");
+  if (target.protocol !== "http:" && target.protocol !== "https:") return badRequest("URL must start with http:// or https://");
 
   const headers: Record<string, string> = {};
   for (const [k, v] of Object.entries(payload.headers ?? {})) {
@@ -148,29 +117,19 @@ export async function POST(req: NextRequest) {
     if (k.toLowerCase() === "cookie" && !local) continue;
     headers[k] = v;
   }
-  if (!Object.keys(headers).some((k) => k.toLowerCase() === "user-agent"))
-    headers["user-agent"] = "Wire/2.0";
+  if (!Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) headers["user-agent"] = "Wire/2.0";
 
   const canHaveBody = method !== "GET" && method !== "HEAD";
-  const body =
-    canHaveBody && typeof payload.body === "string" && payload.body !== ""
-      ? payload.body
-      : null;
+  const body = canHaveBody && typeof payload.body === "string" && payload.body !== "" ? payload.body : null;
 
   const opts = payload.options ?? {};
   const timeoutMs = Math.min(
     local ? MAX_TIMEOUT_MS : DEFAULT_TIMEOUT_MS,
-    Math.max(
-      1000,
-      typeof opts.timeoutMs === "number" ? opts.timeoutMs : DEFAULT_TIMEOUT_MS,
-    ),
+    Math.max(1000, typeof opts.timeoutMs === "number" ? opts.timeoutMs : DEFAULT_TIMEOUT_MS)
   );
 
   const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(new Error("timeout")),
-    timeoutMs,
-  );
+  const timer = setTimeout(() => controller.abort(new Error("timeout")), timeoutMs);
   req.signal.addEventListener("abort", () => controller.abort());
   const started = performance.now();
 
@@ -207,9 +166,7 @@ export async function POST(req: NextRequest) {
       statusText: result.statusText,
       ok: result.status >= 200 && result.status < 300,
       headers: responseHeaders,
-      body: binary
-        ? result.body.toString("base64")
-        : decodeText(result.body, contentType),
+      body: binary ? result.body.toString("base64") : decodeText(result.body, contentType),
       bodyEncoding: binary ? "base64" : "utf8",
       contentType,
       sizeBytes: result.body.length,
@@ -217,14 +174,7 @@ export async function POST(req: NextRequest) {
       truncated: result.truncated,
       finalUrl: result.finalUrl,
       redirects: result.redirects,
-      timing: {
-        total: t.total,
-        dns: t.dns,
-        connect: t.connect,
-        tls: t.tls,
-        ttfb: t.ttfb,
-        download: t.download,
-      },
+      timing: { total: t.total, dns: t.dns, connect: t.connect, tls: t.tls, ttfb: t.ttfb, download: t.download },
     });
   } catch (err) {
     const durationMs = Math.round(performance.now() - started);
@@ -233,10 +183,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof BlockedHostError) {
       message = err.message;
       statusText = "Blocked";
-    } else if (
-      controller.signal.aborted &&
-      (controller.signal.reason as Error | undefined)?.message === "timeout"
-    ) {
+    } else if (controller.signal.aborted && (controller.signal.reason as Error | undefined)?.message === "timeout") {
       message = `The request timed out after ${Math.round(timeoutMs / 1000)}s.`;
       statusText = "Timeout";
     } else if (err instanceof Error && err.name === "AbortError") {
@@ -248,12 +195,7 @@ export async function POST(req: NextRequest) {
     } else {
       message = "The request failed.";
     }
-    return NextResponse.json({
-      error: message,
-      status: null,
-      statusText,
-      durationMs,
-    });
+    return NextResponse.json({ error: message, status: null, statusText, durationMs });
   } finally {
     clearTimeout(timer);
   }

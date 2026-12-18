@@ -27,77 +27,45 @@ function tryJson(text: string | null): unknown | undefined {
 }
 
 function isJsonBody(b: BuiltRequest): boolean {
-  const ct =
-    Object.entries(b.headers).find(
-      ([k]) => k.toLowerCase() === "content-type",
-    )?.[1] ?? "";
+  const ct = Object.entries(b.headers).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
   return /json/i.test(ct) && tryJson(b.body) !== undefined;
 }
 
 function indent(text: string, pad: string): string {
-  return text
-    .split("\n")
-    .map((l, i) => (i === 0 ? l : pad + l))
-    .join("\n");
+  return text.split("\n").map((l, i) => (i === 0 ? l : pad + l)).join("\n");
 }
 
 function curl(b: BuiltRequest, d: RequestDraft): string {
   const lines = [`curl -X ${b.method} ${shellQuote(b.url)}`];
   if (d.followRedirects) lines.push("-L");
   if (d.insecureTls) lines.push("-k");
-  Object.entries(b.headers).forEach(([k, v]) =>
-    lines.push(`-H ${shellQuote(`${k}: ${v}`)}`),
-  );
+  Object.entries(b.headers).forEach(([k, v]) => lines.push(`-H ${shellQuote(`${k}: ${v}`)}`));
   if (b.body !== null) lines.push(`--data-raw ${shellQuote(b.body)}`);
   return lines.join(" \\\n  ");
 }
 
 function fetchCode(b: BuiltRequest): string {
   const opts: string[] = [`  method: ${JSON.stringify(b.method)},`];
-  if (Object.keys(b.headers).length)
-    opts.push(
-      `  headers: ${indent(JSON.stringify(b.headers, null, 2), "  ")},`,
-    );
+  if (Object.keys(b.headers).length) opts.push(`  headers: ${indent(JSON.stringify(b.headers, null, 2), "  ")},`);
   if (b.body !== null) {
-    opts.push(
-      isJsonBody(b)
-        ? `  body: JSON.stringify(${indent(JSON.stringify(tryJson(b.body), null, 2), "  ")}),`
-        : `  body: ${JSON.stringify(b.body)},`,
-    );
+    opts.push(isJsonBody(b) ? `  body: JSON.stringify(${indent(JSON.stringify(tryJson(b.body), null, 2), "  ")}),` : `  body: ${JSON.stringify(b.body)},`);
   }
   return `const response = await fetch(${JSON.stringify(b.url)}, {\n${opts.join("\n")}\n});\n\nconsole.log(response.status);\nconsole.log(await response.text());`;
 }
 
 function axiosCode(b: BuiltRequest, d: RequestDraft): string {
-  const opts: string[] = [
-    `  method: ${JSON.stringify(b.method.toLowerCase())},`,
-    `  url: ${JSON.stringify(b.url)},`,
-  ];
-  if (Object.keys(b.headers).length)
-    opts.push(
-      `  headers: ${indent(JSON.stringify(b.headers, null, 2), "  ")},`,
-    );
+  const opts: string[] = [`  method: ${JSON.stringify(b.method.toLowerCase())},`, `  url: ${JSON.stringify(b.url)},`];
+  if (Object.keys(b.headers).length) opts.push(`  headers: ${indent(JSON.stringify(b.headers, null, 2), "  ")},`);
   if (b.body !== null) {
-    opts.push(
-      isJsonBody(b)
-        ? `  data: ${indent(JSON.stringify(tryJson(b.body), null, 2), "  ")},`
-        : `  data: ${JSON.stringify(b.body)},`,
-    );
+    opts.push(isJsonBody(b) ? `  data: ${indent(JSON.stringify(tryJson(b.body), null, 2), "  ")},` : `  data: ${JSON.stringify(b.body)},`);
   }
-  if (!d.followRedirects)
-    opts.push("  maxRedirects: 0,", "  validateStatus: () => true,");
+  if (!d.followRedirects) opts.push("  maxRedirects: 0,", "  validateStatus: () => true,");
   return `import axios from "axios";\n\nconst response = await axios({\n${opts.join("\n")}\n});\n\nconsole.log(response.status);\nconsole.log(response.data);`;
 }
 
 function pythonCode(b: BuiltRequest, d: RequestDraft): string {
-  const args: string[] = [
-    `    ${JSON.stringify(b.method)},`,
-    `    ${JSON.stringify(b.url)},`,
-  ];
-  if (Object.keys(b.headers).length)
-    args.push(
-      `    headers=${indent(JSON.stringify(b.headers, null, 4), "    ")},`,
-    );
+  const args: string[] = [`    ${JSON.stringify(b.method)},`, `    ${JSON.stringify(b.url)},`];
+  if (Object.keys(b.headers).length) args.push(`    headers=${indent(JSON.stringify(b.headers, null, 4), "    ")},`);
   if (b.body !== null) args.push(`    data=${JSON.stringify(b.body)},`);
   if (!d.followRedirects) args.push("    allow_redirects=False,");
   if (d.insecureTls) args.push("    verify=False,");
@@ -106,9 +74,7 @@ function pythonCode(b: BuiltRequest, d: RequestDraft): string {
 
 function goCode(b: BuiltRequest): string {
   const hasBody = b.body !== null;
-  const headerLines = Object.entries(b.headers).map(
-    ([k, v]) => `\treq.Header.Set(${JSON.stringify(k)}, ${JSON.stringify(v)})`,
-  );
+  const headerLines = Object.entries(b.headers).map(([k, v]) => `\treq.Header.Set(${JSON.stringify(k)}, ${JSON.stringify(v)})`);
   return `package main
 
 import (
@@ -136,11 +102,7 @@ ${headerLines.join("\n")}${headerLines.length ? "\n" : ""}
 }
 
 /** Generates a code snippet for the draft with environment variables resolved. */
-export function generateCode(
-  lang: CodegenLang,
-  draft: RequestDraft,
-  envVars: EnvVarLike[] = [],
-): string {
+export function generateCode(lang: CodegenLang, draft: RequestDraft, envVars: EnvVarLike[] = []): string {
   const built = buildRequest(draft, envVars);
   switch (lang) {
     case "curl":

@@ -8,11 +8,7 @@ interface SaveRequestDialogProps {
   open: boolean;
   collections: Collection[];
   defaultName?: string;
-  onSave: (
-    name: string,
-    collectionId: string,
-    newCollectionName?: string,
-  ) => void;
+  onSave: (name: string, collectionId: string, newCollectionName?: string) => void;
   onClose: () => void;
 }
 
@@ -29,13 +25,10 @@ export function SaveRequestDialog({
   onClose,
 }: SaveRequestDialogProps) {
   const [name, setName] = useState(defaultName);
-  const [collectionId, setCollectionId] = useState(
-    collections[0]?.id ?? "__new__",
-  );
+  const [collectionId, setCollectionId] = useState(collections[0]?.id ?? "__new__");
   const [newCollectionName, setNewCollectionName] = useState("");
 
-  const isUpdate =
-    defaultName.trim() !== "" && name.trim() === defaultName.trim();
+  const isUpdate = defaultName.trim() !== "" && name.trim() === defaultName.trim();
 
   useEffect(() => {
     if (!open) return;
@@ -60,9 +53,7 @@ export function SaveRequestDialog({
     }
   }
 
-  const canSubmit =
-    name.trim() !== "" &&
-    (collectionId !== "__new__" || newCollectionName.trim() !== "");
+  const canSubmit = name.trim() !== "" && (collectionId !== "__new__" || newCollectionName.trim() !== "");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -74,10 +65,7 @@ export function SaveRequestDialog({
         className="relative w-full max-w-sm rounded-lg border border-border-strong bg-surface-2 p-4 shadow-2xl shadow-black/60"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2
-            id="save-request-title"
-            className="font-mono text-sm font-semibold text-fg"
-          >
+          <h2 id="save-request-title" className="font-mono text-sm font-semibold text-fg">
             {isUpdate ? "Update request" : "Save request"}
           </h2>
           <button
@@ -92,8 +80,7 @@ export function SaveRequestDialog({
 
         {isUpdate && (
           <p className="mb-3 rounded-md border border-info/30 bg-info-dim px-2.5 py-2 font-mono text-[11px] text-info">
-            This will overwrite the saved &quot;{defaultName}&quot; request.
-            Change the name to save as a new one instead.
+            This will overwrite the saved &quot;{defaultName}&quot; request. Change the name to save as a new one instead.
           </p>
         )}
 
@@ -159,11 +146,7 @@ export function SaveRequestDialog({
             disabled={!canSubmit}
             className="flex items-center gap-1.5 rounded-md border border-success/40 bg-success-dim px-3 py-1.5 font-mono text-xs font-semibold text-success hover:bg-success/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isUpdate ? (
-              <Save className="h-3.5 w-3.5" />
-            ) : (
-              <Plus className="h-3.5 w-3.5" />
-            )}
+            {isUpdate ? <Save className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
             {isUpdate ? "Update" : "Save"}
           </button>
         </div>

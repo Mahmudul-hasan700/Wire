@@ -43,9 +43,7 @@ function abortError(): Error {
   return e;
 }
 
-function decoderFor(
-  encoding: string | undefined,
-): zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress | null {
+function decoderFor(encoding: string | undefined): zlib.Gunzip | zlib.Inflate | zlib.BrotliDecompress | null {
   switch ((encoding ?? "").trim().toLowerCase()) {
     case "gzip":
     case "x-gzip":
@@ -59,52 +57,29 @@ function decoderFor(
   }
 }
 
-async function requestOnce(
-  opts: ProxyRequestOptions,
-  url: URL,
-  method: string,
-  headers: Record<string, string>,
-  body: string | null,
-): Promise<Omit<HttpResult, "finalUrl" | "redirects">> {
+async function requestOnce(opts: ProxyRequestOptions, url: URL, method: string, headers: Record<string, string>, body: string | null): Promise<Omit<HttpResult, "finalUrl" | "redirects">> {
   const t0 = performance.now();
   const addrs = await opts.resolve(url.hostname);
   const dns = performance.now() - t0;
   if (opts.signal.aborted) throw abortError();
 
   // Connect only to the addresses we validated — never re-resolve.
-  const lookup = (
-    _host: string,
-    options: unknown,
-    cb: (...args: unknown[]) => void,
-  ) => {
-    const wantAll =
-      typeof options === "object" &&
-      options !== null &&
-      (options as { all?: boolean }).all;
-    if (wantAll)
-      cb(
-        null,
-        addrs.map((a) => ({ address: a.address, family: a.family })),
-      );
+  const lookup = (_host: string, options: unknown, cb: (...args: unknown[]) => void) => {
+    const wantAll = typeof options === "object" && options !== null && (options as { all?: boolean }).all;
+    if (wantAll) cb(null, addrs.map((a) => ({ address: a.address, family: a.family })));
     else cb(null, addrs[0].address, addrs[0].family);
   };
 
   const isHttps = url.protocol === "https:";
   const payload = body === null ? null : Buffer.from(body, "utf8");
   const reqHeaders: Record<string, string> = { ...headers };
-  const hasHeader = (name: string) =>
-    Object.keys(reqHeaders).some((k) => k.toLowerCase() === name);
-  if (!hasHeader("accept-encoding"))
-    reqHeaders["accept-encoding"] = "gzip, deflate, br";
-  if (payload && !hasHeader("content-length"))
-    reqHeaders["content-length"] = String(payload.length);
+  const hasHeader = (name: string) => Object.keys(reqHeaders).some((k) => k.toLowerCase() === name);
+  if (!hasHeader("accept-encoding")) reqHeaders["accept-encoding"] = "gzip, deflate, br";
+  if (payload && !hasHeader("content-length")) reqHeaders["content-length"] = String(payload.length);
   if (url.username || url.password) {
     if (!hasHeader("authorization")) {
       reqHeaders["authorization"] =
-        "Basic " +
-        Buffer.from(
-          `${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`,
-        ).toString("base64");
+        "Basic " + Buffer.from(`${decodeURIComponent(url.username)}:${decodeURIComponent(url.password)}`).toString("base64");
     }
   }
 
@@ -163,11 +138,8 @@ async function requestOnce(
       let size = 0;
       let truncated = false;
 
-      const noBody =
-        method === "HEAD" || res.statusCode === 204 || res.statusCode === 304;
-      const decoder = noBody
-        ? null
-        : decoderFor(res.headers["content-encoding"]);
+      const noBody = method === "HEAD" || res.statusCode === 204 || res.statusCode === 304;
+      const decoder = noBody ? null : decoderFor(res.headers["content-encoding"]);
       const source: NodeJS.ReadableStream = decoder ? res.pipe(decoder) : res;
 
       const finish = () => {
@@ -184,16 +156,9 @@ async function requestOnce(
           truncated,
           timing: {
             dns,
-            connect:
-              tConnect !== null ? Math.max(0, connectEnd - tSocket) : null,
-            tls:
-              tSecure !== null && tConnect !== null
-                ? Math.max(0, tSecure - tConnect)
-                : null,
-            ttfb:
-              tSent !== null && tResponse !== null
-                ? Math.max(0, tResponse - tSent)
-                : null,
+            connect: tConnect !== null ? Math.max(0, connectEnd - tSocket) : null,
+            tls: tSecure !== null && tConnect !== null ? Math.max(0, tSecure - tConnect) : null,
+            ttfb: tSent !== null && tResponse !== null ? Math.max(0, tResponse - tSent) : null,
             download: Math.max(0, tEnd - (tResponse ?? tEnd)),
             total: tEnd - t0,
           },
@@ -228,10 +193,7 @@ async function requestOnce(
       });
       res.on("close", () => {
         // Server dropped the connection mid-body: return what we have if anything arrived.
-        if (!settled && res.complete === false && !truncated)
-          fail(
-            new Error("The connection closed before the response finished."),
-          );
+        if (!settled && res.complete === false && !truncated) fail(new Error("The connection closed before the response finished."));
       });
     });
 
@@ -242,9 +204,7 @@ async function requestOnce(
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-export async function performProxyRequest(
-  opts: ProxyRequestOptions,
-): Promise<HttpResult> {
+export async function performProxyRequest(opts: ProxyRequestOptions): Promise<HttpResult> {
   const maxRedirects = opts.maxRedirects ?? 10;
   let url = opts.url;
   let method = opts.method;
@@ -256,60 +216,32 @@ export async function performProxyRequest(
   for (let hop = 0; ; hop++) {
     const res = await requestOnce(opts, url, method, headers, body);
     const location = res.headers.location;
-    if (
-      opts.followRedirects &&
-      REDIRECT_STATUSES.has(res.status) &&
-      typeof location === "string"
-    ) {
-      if (hop >= maxRedirects)
-        throw new Error(`Too many redirects (more than ${maxRedirects}).`);
+    if (opts.followRedirects && REDIRECT_STATUSES.has(res.status) && typeof location === "string") {
+      if (hop >= maxRedirects) throw new Error(`Too many redirects (more than ${maxRedirects}).`);
       let next: URL;
       try {
         next = new URL(location, url);
       } catch {
-        return {
-          ...res,
-          finalUrl: url.toString(),
-          redirects,
-          timing: { ...res.timing, total: performance.now() - started },
-        };
+        return { ...res, finalUrl: url.toString(), redirects, timing: { ...res.timing, total: performance.now() - started } };
       }
-      if (next.protocol !== "http:" && next.protocol !== "https:")
-        throw new Error(`Redirect to unsupported protocol ${next.protocol}`);
-      const dropBody =
-        res.status === 303 ||
-        ((res.status === 301 || res.status === 302) && method === "POST");
+      if (next.protocol !== "http:" && next.protocol !== "https:") throw new Error(`Redirect to unsupported protocol ${next.protocol}`);
+      const dropBody = res.status === 303 || ((res.status === 301 || res.status === 302) && method === "POST");
       if (dropBody) {
         method = method === "HEAD" ? "HEAD" : "GET";
         body = null;
         headers = Object.fromEntries(
-          Object.entries(headers).filter(
-            ([k]) =>
-              !["content-type", "content-length", "transfer-encoding"].includes(
-                k.toLowerCase(),
-              ),
-          ),
+          Object.entries(headers).filter(([k]) => !["content-type", "content-length", "transfer-encoding"].includes(k.toLowerCase()))
         );
       }
       if (next.origin !== url.origin) {
         headers = Object.fromEntries(
-          Object.entries(headers).filter(
-            ([k]) =>
-              !["authorization", "cookie", "proxy-authorization"].includes(
-                k.toLowerCase(),
-              ),
-          ),
+          Object.entries(headers).filter(([k]) => !["authorization", "cookie", "proxy-authorization"].includes(k.toLowerCase()))
         );
       }
       redirects.push(next.toString());
       url = next;
       continue;
     }
-    return {
-      ...res,
-      finalUrl: url.toString(),
-      redirects,
-      timing: { ...res.timing, total: performance.now() - started },
-    };
+    return { ...res, finalUrl: url.toString(), redirects, timing: { ...res.timing, total: performance.now() - started } };
   }
 }

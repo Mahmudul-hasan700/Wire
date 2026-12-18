@@ -52,11 +52,7 @@ export function parseIPv6(ip: string): number[] | null {
   const rest = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
   const missing = 8 - head.length - rest.length;
   if ((halves.length === 1 && missing !== 0) || missing < 0) return null;
-  const groups = [
-    ...head,
-    ...Array(halves.length === 2 ? missing : 0).fill("0"),
-    ...rest,
-  ];
+  const groups = [...head, ...Array(halves.length === 2 ? missing : 0).fill("0"), ...rest];
   if (groups.length !== 8) return null;
   const bytes: number[] = [];
   for (const g of groups) {
@@ -69,21 +65,13 @@ export function parseIPv6(ip: string): number[] | null {
 }
 
 function embeddedV4(bytes: number[]): string | null {
-  const zeros = (from: number, to: number) =>
-    bytes.slice(from, to).every((b) => b === 0);
+  const zeros = (from: number, to: number) => bytes.slice(from, to).every((b) => b === 0);
   const v4 = (i: number) => bytes.slice(i, i + 4).join(".");
   // IPv4-mapped ::ffff:a.b.c.d and deprecated IPv4-compatible ::a.b.c.d
   if (zeros(0, 10) && bytes[10] === 0xff && bytes[11] === 0xff) return v4(12);
   if (zeros(0, 12)) return v4(12);
   // NAT64 64:ff9b::/96
-  if (
-    bytes[0] === 0 &&
-    bytes[1] === 0x64 &&
-    bytes[2] === 0xff &&
-    bytes[3] === 0x9b &&
-    zeros(4, 12)
-  )
-    return v4(12);
+  if (bytes[0] === 0 && bytes[1] === 0x64 && bytes[2] === 0xff && bytes[3] === 0x9b && zeros(4, 12)) return v4(12);
   // 6to4 2002::/16
   if (bytes[0] === 0x20 && bytes[1] === 0x02) return v4(2);
   return null;
@@ -109,62 +97,42 @@ export interface ResolvedAddress {
   family: 4 | 6;
 }
 
-const BLOCKED_SUFFIXES = [
-  ".local",
-  ".localhost",
-  ".internal",
-  ".lan",
-  ".home.arpa",
-];
+const BLOCKED_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home.arpa"];
 
 /**
  * Resolves a hostname and rejects it if ANY resulting address is non-public.
  * The caller must connect to the returned addresses (not re-resolve), which
  * closes the DNS-rebinding window between check and use.
  */
-export async function resolvePublicAddresses(
-  hostname: string,
-): Promise<ResolvedAddress[]> {
+export async function resolvePublicAddresses(hostname: string): Promise<ResolvedAddress[]> {
   const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
   const literal = net.isIP(host);
   if (literal) {
     if (isDisallowedIp(host)) throw new BlockedHostError(hostname);
     return [{ address: host, family: literal as 4 | 6 }];
   }
-  if (host === "localhost" || BLOCKED_SUFFIXES.some((s) => host.endsWith(s)))
-    throw new BlockedHostError(hostname);
+  if (host === "localhost" || BLOCKED_SUFFIXES.some((s) => host.endsWith(s))) throw new BlockedHostError(hostname);
   const results = await dns.lookup(host, { all: true, verbatim: true });
-  if (results.length === 0)
-    throw new Error(`Could not resolve host "${hostname}".`);
-  if (results.some((r) => isDisallowedIp(r.address)))
-    throw new BlockedHostError(hostname);
-  return results.map((r) => ({
-    address: r.address,
-    family: r.family as 4 | 6,
-  }));
+  if (results.length === 0) throw new Error(`Could not resolve host "${hostname}".`);
+  if (results.some((r) => isDisallowedIp(r.address))) throw new BlockedHostError(hostname);
+  return results.map((r) => ({ address: r.address, family: r.family as 4 | 6 }));
 }
 
 /** Local mode: resolve without any restrictions. */
-export async function resolveAnyAddresses(
-  hostname: string,
-): Promise<ResolvedAddress[]> {
+export async function resolveAnyAddresses(hostname: string): Promise<ResolvedAddress[]> {
   const host = hostname.replace(/^\[|\]$/g, "");
   const literal = net.isIP(host);
   if (literal) return [{ address: host, family: literal as 4 | 6 }];
   const results = await dns.lookup(host, { all: true, verbatim: true });
-  if (results.length === 0)
-    throw new Error(`Could not resolve host "${hostname}".`);
-  return results.map((r) => ({
-    address: r.address,
-    family: r.family as 4 | 6,
-  }));
+  if (results.length === 0) throw new Error(`Could not resolve host "${hostname}".`);
+  return results.map((r) => ({ address: r.address, family: r.family as 4 | 6 }));
 }
 
 export class BlockedHostError extends Error {
   constructor(host: string) {
     super(
       `Requests to "${host}" are blocked: private, loopback and link-local addresses are not allowed. ` +
-        `Run Wire in local mode (WIRE_LOCAL_MODE=1) to call services on your own machine.`,
+        `Run Wire in local mode (WIRE_LOCAL_MODE=1) to call services on your own machine.`
     );
     this.name = "BlockedHostError";
   }

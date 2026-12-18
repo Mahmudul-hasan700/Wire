@@ -9,12 +9,7 @@ interface UseResizableWidthOptions {
   maxWidth: number;
 }
 
-function readStoredWidth(
-  storageKey: string,
-  fallback: number,
-  minWidth: number,
-  maxWidth: number,
-): number {
+function readStoredWidth(storageKey: string, fallback: number, minWidth: number, maxWidth: number): number {
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (raw) {
@@ -64,13 +59,10 @@ export function useResizableWidth({
     (e: PointerEvent) => {
       if (!dragState.current) return;
       const delta = dragState.current.startX - e.clientX;
-      const next = Math.min(
-        maxWidth,
-        Math.max(minWidth, dragState.current.startWidth + delta),
-      );
+      const next = Math.min(maxWidth, Math.max(minWidth, dragState.current.startWidth + delta));
       setWidth(next);
     },
-    [minWidth, maxWidth],
+    [minWidth, maxWidth]
   );
 
   const stopResizing = useCallback(() => {

@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Trash2,
-  Plus,
-  Eye,
-  EyeOff,
-  GripVertical,
-  CheckCircle2,
-  XCircle,
-  Terminal,
-} from "lucide-react";
+import { Trash2, Plus, Eye, EyeOff, GripVertical, CheckCircle2, XCircle, Terminal } from "lucide-react";
 import { useState } from "react";
 import type { Environment, HistoryEntry } from "@/lib/types";
 import { genId } from "@/lib/utils";
@@ -21,10 +12,7 @@ interface InspectorPanelProps {
   latestResponse: HistoryEntry | null;
 }
 
-const TIMING_ROWS: {
-  key: "dns" | "connect" | "tls" | "ttfb" | "download";
-  label: string;
-}[] = [
+const TIMING_ROWS: { key: "dns" | "connect" | "tls" | "ttfb" | "download"; label: string }[] = [
   { key: "dns", label: "DNS" },
   { key: "connect", label: "Connect" },
   { key: "tls", label: "TLS" },
@@ -48,15 +36,10 @@ function TimingBreakdown({ timing }: { timing: HistoryEntry["timing"] }) {
           <div key={key}>
             <div className="flex items-baseline justify-between text-[11px]">
               <span className="text-fg-dim">{label}</span>
-              <span className="text-fg-muted">
-                {ms < 10 ? ms.toFixed(1) : ms.toFixed(0)}ms
-              </span>
+              <span className="text-fg-muted">{ms < 10 ? ms.toFixed(1) : ms.toFixed(0)}ms</span>
             </div>
             <div className="mt-0.5 h-1 rounded-full bg-surface-3">
-              <div
-                className="h-1 rounded-full bg-info"
-                style={{ width: `${Math.max(pct, 2)}%` }}
-              />
+              <div className="h-1 rounded-full bg-info" style={{ width: `${Math.max(pct, 2)}%` }} />
             </div>
           </div>
         );
@@ -75,11 +58,7 @@ function EnvVarRow({
   keyName: string;
   value: string;
   enabled: boolean;
-  onUpdate: (patch: {
-    key?: string;
-    value?: string;
-    enabled?: boolean;
-  }) => void;
+  onUpdate: (patch: { key?: string; value?: string; enabled?: boolean }) => void;
   onRemove: () => void;
 }) {
   const [reveal, setReveal] = useState(false);
@@ -119,11 +98,7 @@ function EnvVarRow({
           aria-label={reveal ? "Hide value" : "Reveal value"}
           className="shrink-0 text-fg-dim opacity-0 group-hover:opacity-100 hover:text-fg-muted"
         >
-          {reveal ? (
-            <EyeOff className="h-3 w-3" />
-          ) : (
-            <Eye className="h-3 w-3" />
-          )}
+          {reveal ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
         </button>
       )}
       <button
@@ -138,15 +113,8 @@ function EnvVarRow({
   );
 }
 
-export function InspectorPanel({
-  environment,
-  onChangeEnvironment,
-  latestResponse,
-}: InspectorPanelProps) {
-  function updateVar(
-    id: string,
-    patch: { key?: string; value?: string; enabled?: boolean },
-  ) {
+export function InspectorPanel({ environment, onChangeEnvironment, latestResponse }: InspectorPanelProps) {
+  function updateVar(id: string, patch: { key?: string; value?: string; enabled?: boolean }) {
     onChangeEnvironment({
       ...environment,
       vars: environment.vars.map((v) => (v.id === id ? { ...v, ...patch } : v)),
@@ -154,19 +122,13 @@ export function InspectorPanel({
   }
 
   function removeVar(id: string) {
-    onChangeEnvironment({
-      ...environment,
-      vars: environment.vars.filter((v) => v.id !== id),
-    });
+    onChangeEnvironment({ ...environment, vars: environment.vars.filter((v) => v.id !== id) });
   }
 
   function addVar() {
     onChangeEnvironment({
       ...environment,
-      vars: [
-        ...environment.vars,
-        { id: genId(), key: "", value: "", enabled: true },
-      ],
+      vars: [...environment.vars, { id: genId(), key: "", value: "", enabled: true }],
     });
   }
 
@@ -215,10 +177,8 @@ export function InspectorPanel({
           </h2>
           {environment.vars.length === 0 && (
             <p className="mb-2 font-mono text-[11px] text-fg-dim">
-              No variables yet. Use {"{{"}
-              <span className="text-json-key">key</span>
-              {"}}"} in the URL, headers, params, or body to interpolate values
-              from here.
+              No variables yet. Use {"{{"}<span className="text-json-key">key</span>{"}}"} in the URL,
+              headers, params, or body to interpolate values from here.
             </p>
           )}
           <div className="space-y-0.5">
@@ -242,10 +202,7 @@ export function InspectorPanel({
             Add variable
           </button>
           <p className="mt-2 px-1 font-mono text-[10px] leading-relaxed text-fg-dim">
-            Built-in:{" "}
-            {
-              "{{$uuid}} {{$timestamp}} {{$isoTimestamp}} {{$randomInt}} {{$randomString}} {{$randomEmail}}"
-            }
+            Built-in: {"{{$uuid}} {{$timestamp}} {{$isoTimestamp}} {{$randomInt}} {{$randomString}} {{$randomEmail}}"}
           </p>
         </section>
 
@@ -256,53 +213,32 @@ export function InspectorPanel({
           {latestResponse?.timing.total != null ? (
             <TimingBreakdown timing={latestResponse.timing} />
           ) : (
-            <p className="font-mono text-xs text-fg-dim">
-              Send a request to see timing.
-            </p>
+            <p className="font-mono text-xs text-fg-dim">Send a request to see timing.</p>
           )}
         </section>
 
-        {latestResponse?.preRequestResult &&
-          (latestResponse.preRequestResult.error ||
-            latestResponse.preRequestResult.logs.length > 0) && (
-            <section>
-              <h2 className="mb-3 font-mono text-[11px] font-medium uppercase tracking-wider text-fg-dim">
-                Pre-request script
-              </h2>
-              <div className="space-y-1">
-                {latestResponse.preRequestResult.error && (
-                  <p className="rounded-md border border-error/40 bg-error-dim px-2.5 py-2 font-mono text-[11px] text-error">
-                    {latestResponse.preRequestResult.error}
-                  </p>
-                )}
-                {latestResponse.preRequestResult.logs.map((l, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-1.5 font-mono text-[11px]"
-                  >
-                    <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-fg-dim" />
-                    <span
-                      className={
-                        l.level === "error" ? "text-error" : "text-fg-dim"
-                      }
-                    >
-                      {l.message}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+        {latestResponse?.preRequestResult && (latestResponse.preRequestResult.error || latestResponse.preRequestResult.logs.length > 0) && (
+          <section>
+            <h2 className="mb-3 font-mono text-[11px] font-medium uppercase tracking-wider text-fg-dim">Pre-request script</h2>
+            <div className="space-y-1">
+              {latestResponse.preRequestResult.error && (
+                <p className="rounded-md border border-error/40 bg-error-dim px-2.5 py-2 font-mono text-[11px] text-error">{latestResponse.preRequestResult.error}</p>
+              )}
+              {latestResponse.preRequestResult.logs.map((l, i) => (
+                <div key={i} className="flex items-start gap-1.5 font-mono text-[11px]">
+                  <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-fg-dim" />
+                  <span className={l.level === "error" ? "text-error" : "text-fg-dim"}>{l.message}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section>
           <h2 className="mb-3 flex items-center justify-between font-mono text-[11px] font-medium uppercase tracking-wider text-fg-dim">
             <span>Test results</span>
             {totalCount > 0 && (
-              <span
-                className={
-                  passCount === totalCount ? "text-success" : "text-error"
-                }
-              >
+              <span className={passCount === totalCount ? "text-success" : "text-error"}>
                 {passCount}/{totalCount}
               </span>
             )}
@@ -319,40 +255,24 @@ export function InspectorPanel({
                 </p>
               )}
               {testResult.tests.map((t, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-1.5 font-mono text-[11px]"
-                >
+                <div key={i} className="flex items-start gap-1.5 font-mono text-[11px]">
                   {t.passed ? (
                     <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-success" />
                   ) : (
                     <XCircle className="mt-0.5 h-3 w-3 shrink-0 text-error" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className={t.passed ? "text-fg-muted" : "text-fg"}>
-                      {t.description}
-                    </p>
-                    {!t.passed && t.error && (
-                      <p className="text-error/80">{t.error}</p>
-                    )}
+                    <p className={t.passed ? "text-fg-muted" : "text-fg"}>{t.description}</p>
+                    {!t.passed && t.error && <p className="text-error/80">{t.error}</p>}
                   </div>
                 </div>
               ))}
               {testResult.logs.length > 0 && (
                 <div className="mt-2 space-y-1 border-t border-border pt-2">
                   {testResult.logs.map((l, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-1.5 font-mono text-[11px]"
-                    >
+                    <div key={i} className="flex items-start gap-1.5 font-mono text-[11px]">
                       <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-fg-dim" />
-                      <span
-                        className={
-                          l.level === "error" ? "text-error" : "text-fg-dim"
-                        }
-                      >
-                        {l.message}
-                      </span>
+                      <span className={l.level === "error" ? "text-error" : "text-fg-dim"}>{l.message}</span>
                     </div>
                   ))}
                 </div>

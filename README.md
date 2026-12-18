@@ -21,12 +21,12 @@ Always publish the port on `127.0.0.1`: local mode intentionally disables the pr
 
 ## Local mode vs. hosted mode
 
-|                                                                | Local mode (`WIRE_LOCAL_MODE=1`) | Default (hosted)           |
-| -------------------------------------------------------------- | -------------------------------- | -------------------------- |
-| Proxy can reach localhost / private IPs                        | yes                              | no (DNS-pinned SSRF guard) |
-| Rate limit                                                     | none                             | 60 req/min per client      |
-| Mock server, skip-TLS-verify, Set-Cookie headers, 50 MB bodies | yes                              | no                         |
-| Optional local LLM assistant                                   | yes (needs `WIRE_OLLAMA_MODEL`)  | no                         |
+| | Local mode (`WIRE_LOCAL_MODE=1`) | Default (hosted) |
+|---|---|---|
+| Proxy can reach localhost / private IPs | yes | no (DNS-pinned SSRF guard) |
+| Rate limit | none | 60 req/min per client |
+| Mock server, skip-TLS-verify, Set-Cookie headers, 50 MB bodies | yes | no |
+| Optional local LLM assistant | yes (needs `WIRE_OLLAMA_MODEL`) | no |
 
 Local mode also rejects requests whose `Host` isn't a loopback name (defeats DNS rebinding) or whose `Origin` doesn't match. Every API call needs an `x-wire-client` header, so other websites can't drive your proxy. Extra hostnames: `WIRE_ALLOWED_HOSTS=a.local,b.local`.
 
@@ -45,6 +45,11 @@ Local mode also rejects requests whose `Host` isn't a loopback name (defeats DNS
 - Local mock server (local mode) at `/api/mock/...`; the Mock button turns any response into a rule
 - Offline app shell via a service worker (production builds)
 - Optional local assistant via Ollama: set `WIRE_OLLAMA_MODEL` (and `OLLAMA_URL` if needed). Off by default.
+
+## Performance notes
+
+- JSON responses open in a lazy tree view, so multi-megabyte bodies render in well under a second. Text/pretty/raw views show the first 256 KB with a "Show all" button.
+- History keeps at most 200 KB of body per entry; the live response is always complete.
 
 ## Tests
 

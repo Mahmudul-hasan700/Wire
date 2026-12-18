@@ -39,9 +39,7 @@ export function KeyValueTable({
   return (
     <div className="w-full">
       {rows.length === 0 && (
-        <p className="py-4 font-mono text-xs text-fg-dim">
-          No entries yet — add one below.
-        </p>
+        <p className="py-4 font-mono text-xs text-fg-dim">No entries yet — add one below.</p>
       )}
 
       <div className="flex flex-col gap-1.5">
@@ -54,9 +52,7 @@ export function KeyValueTable({
               <input
                 type="checkbox"
                 checked={row.enabled}
-                onChange={(e) =>
-                  updateRow(row.id, { enabled: e.target.checked })
-                }
+                onChange={(e) => updateRow(row.id, { enabled: e.target.checked })}
                 className="h-3.5 w-3.5 shrink-0 accent-success"
                 aria-label={`Enable row ${row.key || "empty"}`}
               />

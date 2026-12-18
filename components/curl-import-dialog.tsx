@@ -2,12 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ClipboardPaste, Download, X } from "lucide-react";
-import {
-  parseCurlCommand,
-  CurlParseError,
-  type CurlParseResult,
-  type ParsedCurlRequest,
-} from "@/lib/curl-import";
+import { parseCurlCommand, CurlParseError, type CurlParseResult, type ParsedCurlRequest } from "@/lib/curl-import";
 import { methodClasses } from "@/lib/utils";
 import type { EnvVar } from "@/lib/types";
 
@@ -23,12 +18,7 @@ interface CurlImportDialogProps {
  * Rendered with a fresh `key` each time it's opened (same pattern as
  * SaveRequestDialog), so local state resets on open without an effect.
  */
-export function CurlImportDialog({
-  open,
-  envVars = [],
-  onImport,
-  onClose,
-}: CurlImportDialogProps) {
+export function CurlImportDialog({ open, envVars = [], onImport, onClose }: CurlImportDialogProps) {
   const [raw, setRaw] = useState("");
   const [clipboardError, setClipboardError] = useState<string | null>(null);
 
@@ -44,20 +34,14 @@ export function CurlImportDialog({
   // Derived from `raw` on every render rather than effect+setState — the
   // parse is cheap (plain string parsing, no I/O) so there's no need to
   // stage it through its own state and risk a stale-preview render.
-  const { preview, error } = useMemo<{
-    preview: CurlParseResult | null;
-    error: string | null;
-  }>(() => {
+  const { preview, error } = useMemo<{ preview: CurlParseResult | null; error: string | null }>(() => {
     if (!raw.trim()) return { preview: null, error: null };
     try {
       return { preview: parseCurlCommand(raw, envVars), error: null };
     } catch (e) {
       return {
         preview: null,
-        error:
-          e instanceof CurlParseError
-            ? e.message
-            : "Couldn't parse that as a curl command.",
+        error: e instanceof CurlParseError ? e.message : "Couldn't parse that as a curl command.",
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,9 +57,7 @@ export function CurlImportDialog({
         setClipboardError(null);
       }
     } catch {
-      setClipboardError(
-        "Couldn't read the clipboard — paste manually instead.",
-      );
+      setClipboardError("Couldn't read the clipboard — paste manually instead.");
     }
   }
 
@@ -97,10 +79,7 @@ export function CurlImportDialog({
         className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg border border-border-strong bg-surface-2 p-4 shadow-2xl shadow-black/60"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2
-            id="curl-import-title"
-            className="flex items-center gap-2 font-mono text-sm font-semibold text-fg"
-          >
+          <h2 id="curl-import-title" className="flex items-center gap-2 font-mono text-sm font-semibold text-fg">
             <Download className="h-4 w-4 text-info" />
             Import cURL
           </h2>
@@ -115,10 +94,7 @@ export function CurlImportDialog({
         </div>
 
         <div className="mb-2 flex items-center justify-between">
-          <label
-            htmlFor="curl-import-textarea"
-            className="font-mono text-[11px] uppercase tracking-wider text-fg-dim"
-          >
+          <label htmlFor="curl-import-textarea" className="font-mono text-[11px] uppercase tracking-wider text-fg-dim">
             Paste a curl command
           </label>
           <button
@@ -165,51 +141,30 @@ export function CurlImportDialog({
                 >
                   {preview.request.method}
                 </span>
-                <span
-                  className="min-w-0 flex-1 truncate font-mono text-xs text-fg"
-                  title={preview.request.url}
-                >
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-fg" title={preview.request.url}>
                   {preview.request.url || "(no URL)"}
                 </span>
               </div>
 
               <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-fg-muted">
-                <span>
-                  {enabledParamsCount} param
-                  {enabledParamsCount === 1 ? "" : "s"}
-                </span>
-                <span>
-                  {enabledHeadersCount} header
-                  {enabledHeadersCount === 1 ? "" : "s"}
-                </span>
-                <span>
-                  auth:{" "}
-                  {preview.request.auth.type === "none"
-                    ? "none"
-                    : preview.request.auth.type}
-                </span>
+                <span>{enabledParamsCount} param{enabledParamsCount === 1 ? "" : "s"}</span>
+                <span>{enabledHeadersCount} header{enabledHeadersCount === 1 ? "" : "s"}</span>
+                <span>auth: {preview.request.auth.type === "none" ? "none" : preview.request.auth.type}</span>
                 <span>body: {preview.request.bodyType}</span>
               </div>
 
               {preview.envVarsMatched > 0 && (
                 <p className="rounded-md border border-success/30 bg-success-dim px-2.5 py-2 font-mono text-[11px] text-success">
-                  {preview.envVarsMatched} value
-                  {preview.envVarsMatched === 1 ? "" : "s"} matched your active
-                  environment and{" "}
-                  {preview.envVarsMatched === 1 ? "was" : "were"} linked as{" "}
-                  {"{{variable}}"} reference
-                  {preview.envVarsMatched === 1 ? "" : "s"} instead of
-                  hardcoded.
+                  {preview.envVarsMatched} value{preview.envVarsMatched === 1 ? "" : "s"} matched your active
+                  environment and {preview.envVarsMatched === 1 ? "was" : "were"} linked as {"{{variable}}"}{" "}
+                  reference{preview.envVarsMatched === 1 ? "" : "s"} instead of hardcoded.
                 </p>
               )}
 
               {preview.warnings.length > 0 && (
                 <div className="space-y-1 rounded-md border border-redirect/30 bg-redirect-dim px-2.5 py-2">
                   {preview.warnings.map((w, i) => (
-                    <p
-                      key={i}
-                      className="flex items-start gap-1.5 font-mono text-[11px] text-redirect"
-                    >
+                    <p key={i} className="flex items-start gap-1.5 font-mono text-[11px] text-redirect">
                       <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                       <span>{w}</span>
                     </p>

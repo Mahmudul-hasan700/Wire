@@ -27,13 +27,9 @@ export function CommandBar({
     <div className="rounded-lg border border-border bg-surface-1">
       <div className="flex flex-col gap-2 p-2.5 min-[560px]:flex-row min-[560px]:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border-strong bg-bg px-2.5 py-1.5">
-          <span className="shrink-0 font-mono text-sm font-bold text-fg-dim select-none">
-            $
-          </span>
+          <span className="shrink-0 font-mono text-sm font-bold text-fg-dim select-none">$</span>
           <MethodChip method={method} onChange={onMethodChange} />
-          <span className="shrink-0 font-mono text-sm text-fg-dim select-none">
-            /
-          </span>
+          <span className="shrink-0 font-mono text-sm text-fg-dim select-none">/</span>
           <input
             type="text"
             value={url}

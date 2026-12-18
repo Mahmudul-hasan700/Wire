@@ -30,10 +30,7 @@ export async function kvGet(key: string): Promise<unknown | undefined> {
   if (db) {
     try {
       return await new Promise<unknown | undefined>((resolve, reject) => {
-        const req = db
-          .transaction(STORE, "readonly")
-          .objectStore(STORE)
-          .get(key);
+        const req = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });

@@ -1,9 +1,4 @@
-import type {
-  CollectionEntry,
-  Collection,
-  Environment,
-  HistoryEntry,
-} from "./types";
+import type { CollectionEntry, Collection, Environment, HistoryEntry } from "./types";
 
 // No mock history or collections — the app starts with real, empty state
 // and fills in only from actual usage stored in localStorage.

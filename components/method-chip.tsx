@@ -53,9 +53,7 @@ export function MethodChip({ method, onChange }: MethodChipProps) {
                   setOpen(false);
                 }}
                 className={`flex w-full items-center px-3 py-1.5 text-left font-mono text-xs font-bold tracking-wider hover:bg-surface-3 ${
-                  m === method
-                    ? methodClasses[m].split(" ")[0]
-                    : "text-fg-muted"
+                  m === method ? methodClasses[m].split(" ")[0] : "text-fg-muted"
                 }`}
               >
                 {m}

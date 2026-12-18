@@ -2,9 +2,7 @@ export function genId(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
 
-export function statusTone(
-  status: number | null,
-): "success" | "redirect" | "error" | "neutral" {
+export function statusTone(status: number | null): "success" | "redirect" | "error" | "neutral" {
   if (status === null) return "error";
   if (status >= 200 && status < 300) return "success";
   if (status >= 300 && status < 400) return "redirect";
@@ -74,8 +72,7 @@ export function formatRelativeTime(ts: number): string {
 
 function randomBytes(n: number): Uint8Array {
   const out = new Uint8Array(n);
-  if (typeof crypto !== "undefined" && crypto.getRandomValues)
-    crypto.getRandomValues(out);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(out);
   else for (let i = 0; i < n; i++) out[i] = Math.floor(Math.random() * 256);
   return out;
 }
@@ -89,14 +86,7 @@ export function uuidv4(): string {
 }
 
 /** Built-in dynamic variables, usable as {{$uuid}} etc. Fresh value on every use. */
-export const DYNAMIC_VARIABLES = [
-  "$uuid",
-  "$timestamp",
-  "$isoTimestamp",
-  "$randomInt",
-  "$randomString",
-  "$randomEmail",
-] as const;
+export const DYNAMIC_VARIABLES = ["$uuid", "$timestamp", "$isoTimestamp", "$randomInt", "$randomString", "$randomEmail"] as const;
 
 export function dynamicValue(name: string): string | undefined {
   switch (name) {
@@ -107,14 +97,9 @@ export function dynamicValue(name: string): string | undefined {
     case "$isoTimestamp":
       return new Date().toISOString();
     case "$randomInt":
-      return String(
-        Math.floor((randomBytes(2)[0] * 256 + randomBytes(2)[1]) % 1000),
-      );
+      return String(Math.floor((randomBytes(2)[0] * 256 + randomBytes(2)[1]) % 1000));
     case "$randomString":
-      return Array.from(
-        randomBytes(8),
-        (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36],
-      ).join("");
+      return Array.from(randomBytes(8), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
     case "$randomEmail":
       return `${Array.from(randomBytes(8), (x) => "abcdefghijklmnopqrstuvwxyz"[x % 26]).join("")}@example.test`;
     default:
@@ -128,7 +113,7 @@ export function dynamicValue(name: string): string | undefined {
  */
 export function interpolateEnvVars(
   text: string,
-  vars: { key: string; value: string; enabled: boolean }[],
+  vars: { key: string; value: string; enabled: boolean }[]
 ): string {
   if (!text) return text;
   return text.replace(/\{\{\s*([\w.$-]+)\s*\}\}/g, (match, name: string) => {
@@ -139,10 +124,7 @@ export function interpolateEnvVars(
   });
 }
 
-export function tryFormatJson(text: string): {
-  formatted: string;
-  isJson: boolean;
-} {
+export function tryFormatJson(text: string): { formatted: string; isJson: boolean } {
   try {
     const parsed = JSON.parse(text);
     return { formatted: JSON.stringify(parsed, null, 2), isJson: true };

@@ -1,8 +1,4 @@
-export function downloadBlob(
-  filename: string,
-  data: BlobPart,
-  mime = "application/octet-stream",
-) {
+export function downloadBlob(filename: string, data: BlobPart, mime = "application/octet-stream") {
   const url = URL.createObjectURL(new Blob([data], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
@@ -21,20 +17,8 @@ export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
 }
 
 const EXT: [RegExp, string][] = [
-  [/json/, "json"],
-  [/html/, "html"],
-  [/xml/, "xml"],
-  [/png/, "png"],
-  [/jpe?g/, "jpg"],
-  [/gif/, "gif"],
-  [/webp/, "webp"],
-  [/svg/, "svg"],
-  [/pdf/, "pdf"],
-  [/zip/, "zip"],
-  [/csv/, "csv"],
-  [/javascript/, "js"],
-  [/css/, "css"],
-  [/plain/, "txt"],
+  [/json/, "json"], [/html/, "html"], [/xml/, "xml"], [/png/, "png"], [/jpe?g/, "jpg"], [/gif/, "gif"], [/webp/, "webp"],
+  [/svg/, "svg"], [/pdf/, "pdf"], [/zip/, "zip"], [/csv/, "csv"], [/javascript/, "js"], [/css/, "css"], [/plain/, "txt"],
 ];
 
 export function guessFilename(url: string, contentType = ""): string {

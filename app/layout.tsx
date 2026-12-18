@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
-import {
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TAGLINE,
-  SITE_URL,
-} from "@/lib/site-config";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site-config";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import { ServiceWorkerRegister } from "@/components/sw-register";
@@ -19,16 +14,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: [
-    "API client",
-    "REST client",
-    "local-first",
-    "offline",
-    "cURL import",
-    "Postman alternative",
-    "API testing",
-    "developer tools",
-  ],
+  keywords: ["API client", "REST client", "local-first", "offline", "cURL import", "Postman alternative", "API testing", "developer tools"],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   category: "Developer Tools",
@@ -57,9 +43,7 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   // Only ask search engines to index a deliberately public deployment (NEXT_PUBLIC_SITE_URL set).
-  robots: process.env.NEXT_PUBLIC_SITE_URL
-    ? { index: true, follow: true }
-    : { index: false, follow: false },
+  robots: process.env.NEXT_PUBLIC_SITE_URL ? { index: true, follow: true } : { index: false, follow: false },
   formatDetection: {
     telephone: false,
   },
@@ -94,6 +78,7 @@ const jsonLd = {
     "Collections, collection runner, request tabs and history",
     "Local mock server and code generation",
   ],
+
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

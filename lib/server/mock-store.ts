@@ -12,8 +12,7 @@ export function setMocks(rules: MockRule[]) {
 
 /** Matches "/users/:id" style patterns (exact segment count) and a trailing "*" wildcard. */
 export function matchPath(pattern: string, path: string): boolean {
-  const norm = (p: string) =>
-    ("/" + p.replace(/^\/+|\/+$/g, "")).replace(/\/{2,}/g, "/");
+  const norm = (p: string) => ("/" + p.replace(/^\/+|\/+$/g, "")).replace(/\/{2,}/g, "/");
   const a = norm(pattern).split("/");
   const b = norm(path).split("/");
   for (let i = 0; i < a.length; i++) {

@@ -44,10 +44,7 @@ export function TabStrip({ active, onChange, counts = {} }: TabStripProps) {
               </span>
             )}
             {isActive && (
-              <span
-                className="absolute inset-x-0 -bottom-px h-0.5 bg-info"
-                aria-hidden="true"
-              />
+              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-info" aria-hidden="true" />
             )}
           </button>
         );

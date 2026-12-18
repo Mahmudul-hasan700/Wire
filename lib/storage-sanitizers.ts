@@ -16,15 +16,7 @@ import type {
 } from "./types";
 import { genId } from "./utils";
 
-const VALID_METHODS = new Set<HttpMethod>([
-  "GET",
-  "POST",
-  "PUT",
-  "PATCH",
-  "DELETE",
-  "HEAD",
-  "OPTIONS",
-]);
+const VALID_METHODS = new Set<HttpMethod>(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const VALID_BODY_TYPES = new Set(["json", "text", "none", "form", "graphql"]);
 const VALID_AUTH_TYPES = new Set(["none", "bearer", "basic", "apiKey"]);
 
@@ -45,15 +37,11 @@ function bool(v: unknown, fallback = false): boolean {
 }
 
 function method(v: unknown): HttpMethod {
-  return typeof v === "string" && VALID_METHODS.has(v as HttpMethod)
-    ? (v as HttpMethod)
-    : "GET";
+  return typeof v === "string" && VALID_METHODS.has(v as HttpMethod) ? (v as HttpMethod) : "GET";
 }
 
 function bodyType(v: unknown): BodyType {
-  return typeof v === "string" && VALID_BODY_TYPES.has(v)
-    ? (v as BodyType)
-    : "none";
+  return typeof v === "string" && VALID_BODY_TYPES.has(v) ? (v as BodyType) : "none";
 }
 
 function sanitizeKeyValuePair(v: unknown): KeyValuePair {
@@ -72,10 +60,7 @@ function sanitizeKeyValueArray(v: unknown): KeyValuePair[] {
 
 function sanitizeAuth(v: unknown): AuthConfig {
   const r = isRecord(v) ? v : {};
-  const type =
-    typeof r.type === "string" && VALID_AUTH_TYPES.has(r.type)
-      ? (r.type as AuthConfig["type"])
-      : "none";
+  const type = typeof r.type === "string" && VALID_AUTH_TYPES.has(r.type) ? (r.type as AuthConfig["type"]) : "none";
   return {
     type,
     token: typeof r.token === "string" ? r.token : undefined,
@@ -88,39 +73,19 @@ function sanitizeAuth(v: unknown): AuthConfig {
 }
 
 function sanitizeTiming(v: unknown): ResponseTiming {
-  const empty: ResponseTiming = {
-    total: null,
-    dns: null,
-    connect: null,
-    tls: null,
-    ttfb: null,
-    download: null,
-  };
+  const empty: ResponseTiming = { total: null, dns: null, connect: null, tls: null, ttfb: null, download: null };
   if (!isRecord(v)) return empty;
-  const n = (x: unknown) =>
-    typeof x === "number" && Number.isFinite(x) ? x : null;
+  const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
   // Legacy shape: { total: { label, ms } }
   if (isRecord(v.total)) return { ...empty, total: n(v.total.ms) };
-  return {
-    total: n(v.total),
-    dns: n(v.dns),
-    connect: n(v.connect),
-    tls: n(v.tls),
-    ttfb: n(v.ttfb),
-    download: n(v.download),
-  };
+  return { total: n(v.total), dns: n(v.dns), connect: n(v.connect), tls: n(v.tls), ttfb: n(v.ttfb), download: n(v.download) };
 }
 
 function sanitizeScriptResult(v: unknown): ScriptRunResult | undefined {
   if (!isRecord(v)) return undefined;
   return {
     logs: Array.isArray(v.logs)
-      ? v.logs
-          .filter(isRecord)
-          .map((l) => ({
-            level: l.level === "error" ? ("error" as const) : ("log" as const),
-            message: str(l.message),
-          }))
+      ? v.logs.filter(isRecord).map((l) => ({ level: l.level === "error" ? ("error" as const) : ("log" as const), message: str(l.message) }))
       : [],
     tests: Array.isArray(v.tests)
       ? v.tests.filter(isRecord).map((t) => ({
@@ -135,47 +100,46 @@ function sanitizeScriptResult(v: unknown): ScriptRunResult | undefined {
 
 export function sanitizeHistory(value: unknown): HistoryEntry[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isRecord).map((r): HistoryEntry => ({
-    id: str(r.id) || genId(),
-    method: method(r.method),
-    url: str(r.url),
-    timestamp: num(r.timestamp, Date.now()),
-    status: typeof r.status === "number" ? r.status : null,
-    statusText: str(r.statusText),
-    ok: bool(r.ok),
-    durationMs: num(r.durationMs),
-    sizeBytes: num(r.sizeBytes),
-    responseHeaders: isRecord(r.responseHeaders)
-      ? Object.fromEntries(
-          Object.entries(r.responseHeaders).filter(
-            (e): e is [string, string] => typeof e[1] === "string",
-          ),
-        )
-      : {},
-    responseBody: str(r.responseBody),
-    bodyEncoding: r.bodyEncoding === "base64" ? "base64" : "utf8",
-    contentType: typeof r.contentType === "string" ? r.contentType : undefined,
-    timing: sanitizeTiming(r.timing),
-    redirects: Array.isArray(r.redirects)
-      ? r.redirects.filter((x): x is string => typeof x === "string")
-      : undefined,
-    errorMessage:
-      typeof r.errorMessage === "string" ? r.errorMessage : undefined,
-    testResult: sanitizeScriptResult(r.testResult),
-    preRequestResult: sanitizeScriptResult(r.preRequestResult),
-    request: isRecord(r.request) ? sanitizeDraft(r.request) : undefined,
-    bodyTruncated: r.bodyTruncated === true ? true : undefined,
-  }));
+  return value
+    .filter(isRecord)
+    .map((r): HistoryEntry => ({
+      id: str(r.id) || genId(),
+      method: method(r.method),
+      url: str(r.url),
+      timestamp: num(r.timestamp, Date.now()),
+      status: typeof r.status === "number" ? r.status : null,
+      statusText: str(r.statusText),
+      ok: bool(r.ok),
+      durationMs: num(r.durationMs),
+      sizeBytes: num(r.sizeBytes),
+      responseHeaders: isRecord(r.responseHeaders)
+        ? Object.fromEntries(
+            Object.entries(r.responseHeaders).filter((e): e is [string, string] => typeof e[1] === "string")
+          )
+        : {},
+      responseBody: str(r.responseBody),
+      bodyEncoding: r.bodyEncoding === "base64" ? "base64" : "utf8",
+      contentType: typeof r.contentType === "string" ? r.contentType : undefined,
+      timing: sanitizeTiming(r.timing),
+      redirects: Array.isArray(r.redirects) ? r.redirects.filter((x): x is string => typeof x === "string") : undefined,
+      errorMessage: typeof r.errorMessage === "string" ? r.errorMessage : undefined,
+      testResult: sanitizeScriptResult(r.testResult),
+      preRequestResult: sanitizeScriptResult(r.preRequestResult),
+      request: isRecord(r.request) ? sanitizeDraft(r.request) : undefined,
+      bodyTruncated: r.bodyTruncated === true ? true : undefined,
+    }));
 }
 
 export function sanitizeCollectionEntries(value: unknown): CollectionEntry[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isRecord).map((r): CollectionEntry => ({
-    ...sanitizeDraft(r),
-    id: str(r.id) || genId(),
-    name: str(r.name, "Untitled request"),
-    updatedAt: num(r.updatedAt, Date.now()),
-  }));
+  return value
+    .filter(isRecord)
+    .map((r): CollectionEntry => ({
+      ...sanitizeDraft(r),
+      id: str(r.id) || genId(),
+      name: str(r.name, "Untitled request"),
+      updatedAt: num(r.updatedAt, Date.now()),
+    }));
 }
 
 /**
@@ -185,13 +149,13 @@ export function sanitizeCollectionEntries(value: unknown): CollectionEntry[] {
  */
 export function sanitizeCollections(value: unknown): Collection[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isRecord).map((r): Collection => ({
-    id: str(r.id) || genId(),
-    name: str(r.name, "Untitled collection"),
-    requestIds: Array.isArray(r.requestIds)
-      ? r.requestIds.filter((x): x is string => typeof x === "string")
-      : [],
-  }));
+  return value
+    .filter(isRecord)
+    .map((r): Collection => ({
+      id: str(r.id) || genId(),
+      name: str(r.name, "Untitled collection"),
+      requestIds: Array.isArray(r.requestIds) ? r.requestIds.filter((x): x is string => typeof x === "string") : [],
+    }));
 }
 
 function sanitizeEnvVar(v: unknown): EnvVar {
@@ -253,18 +217,13 @@ export function sanitizeTabsState(value: unknown): TabsState {
     tabs = r.tabs.filter(isRecord).map((t) => ({
       id: str(t.id) || genId(),
       draft: sanitizeDraft(t.draft),
-      loadedRequestId:
-        typeof t.loadedRequestId === "string" ? t.loadedRequestId : null,
+      loadedRequestId: typeof t.loadedRequestId === "string" ? t.loadedRequestId : null,
     }));
   } else if ("method" in r || "url" in r) {
     tabs = [{ id: genId(), draft: sanitizeDraft(r), loadedRequestId: null }];
   }
-  if (tabs.length === 0)
-    tabs = [{ id: genId(), draft: emptyDraft(), loadedRequestId: null }];
-  const activeId =
-    typeof r.activeId === "string" && tabs.some((t) => t.id === r.activeId)
-      ? r.activeId
-      : tabs[0].id;
+  if (tabs.length === 0) tabs = [{ id: genId(), draft: emptyDraft(), loadedRequestId: null }];
+  const activeId = typeof r.activeId === "string" && tabs.some((t) => t.id === r.activeId) ? r.activeId : tabs[0].id;
   return { tabs, activeId };
 }
 

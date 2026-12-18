@@ -1,0 +1,35 @@
+run = "npm run dev"
+modules = ["nodejs-20", "web"]
+hidden = [".config", "package-lock.json", ".next", ".swc"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["rsync"]
+
+[env]
+NEXT_TELEMETRY_DISABLED = "1"
+
+[deployment]
+run = ["sh", "-c", "npm run dev"]
+deploymentTarget = "cloudrun"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
+
+[[workflows.workflow]]
+name = "Run"
+author = 42344269
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+
+[agent]
+expertMode = true
+
+[userenv]
+
+[userenv.shared]
+NODE_ENV = "development"

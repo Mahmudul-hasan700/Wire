@@ -14,8 +14,7 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
 function hostnameOf(hostHeader: string): string {
   // "[::1]:3000" | "localhost:3000" | "example.com"
-  if (hostHeader.startsWith("["))
-    return hostHeader.slice(0, hostHeader.indexOf("]") + 1).toLowerCase();
+  if (hostHeader.startsWith("[")) return hostHeader.slice(0, hostHeader.indexOf("]") + 1).toLowerCase();
   return hostHeader.split(":")[0].toLowerCase();
 }
 
@@ -31,10 +30,7 @@ function hostnameOf(hostHeader: string): string {
  */
 export function guardClient(req: Request): NextResponse | null {
   if (req.headers.get("x-wire-client") !== "1") {
-    return NextResponse.json(
-      { error: "Missing client header." },
-      { status: 403 },
-    );
+    return NextResponse.json({ error: "Missing client header." }, { status: 403 });
   }
   if (!isLocalMode()) return null;
 
@@ -48,10 +44,8 @@ export function guardClient(req: Request): NextResponse | null {
   ]);
   if (!allowed.has(hostnameOf(host))) {
     return NextResponse.json(
-      {
-        error: `Host "${host}" is not allowed in local mode. Open Wire via localhost, or add the host to WIRE_ALLOWED_HOSTS.`,
-      },
-      { status: 403 },
+      { error: `Host "${host}" is not allowed in local mode. Open Wire via localhost, or add the host to WIRE_ALLOWED_HOSTS.` },
+      { status: 403 }
     );
   }
   const origin = req.headers.get("origin");
@@ -63,20 +57,12 @@ export function guardClient(req: Request): NextResponse | null {
       /* fallthrough */
     }
     if (originHost !== host.toLowerCase()) {
-      return NextResponse.json(
-        { error: "Cross-origin request blocked." },
-        { status: 403 },
-      );
+      return NextResponse.json({ error: "Cross-origin request blocked." }, { status: 403 });
     }
   }
   return null;
 }
 
 export function localOnly(): NextResponse | null {
-  return isLocalMode()
-    ? null
-    : NextResponse.json(
-        { error: "Only available in local mode (WIRE_LOCAL_MODE=1)." },
-        { status: 404 },
-      );
+  return isLocalMode() ? null : NextResponse.json({ error: "Only available in local mode (WIRE_LOCAL_MODE=1)." }, { status: 404 });
 }

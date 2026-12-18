@@ -25,8 +25,7 @@ const appCsp = [
 ].join("; ");
 
 /** The script sandbox worker: may evaluate code, may not touch the network at all. */
-const workerCsp =
-  "default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'";
+const workerCsp = "default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'";
 
 const nextConfig: NextConfig = {
   // The Docker image sets NEXT_OUTPUT=standalone; plain `next start` keeps working otherwise.
@@ -35,27 +34,16 @@ const nextConfig: NextConfig = {
     const baseline = [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "no-referrer" },
-      {
-        key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()",
-      },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
     return [
       {
         source: "/:path((?!script-worker\\.js).*)",
-        headers: [
-          ...baseline,
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: appCsp },
-        ],
+        headers: [...baseline, { key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: appCsp }],
       },
       {
         source: "/script-worker.js",
-        headers: [
-          ...baseline,
-          { key: "Content-Security-Policy", value: workerCsp },
-          { key: "Cache-Control", value: "no-cache" },
-        ],
+        headers: [...baseline, { key: "Content-Security-Policy", value: workerCsp }, { key: "Cache-Control", value: "no-cache" }],
       },
       {
         source: "/sw.js",
